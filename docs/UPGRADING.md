@@ -9,6 +9,19 @@ a template that is the preset plus one config file.
 
 ---
 
+## template-v4.0.0: `@firesio/app` 4.0.0 and `@firesio/portal-contract` 2.0.0
+
+A major release, done on three live apps (team-up, VIP Early Access, repair) on 2026-11-29. The portal answers contract 2.0 only from that day (its bridge for 1.x apps is gone), so move, deploy, then check `describe()`. An app on 3.x does, in this order:
+
+1. `NPM_TOKEN="$(gh auth token)" npm install @firesio/app@^4.0.0 @firesio/portal-contract@^2.0.0`.
+2. From the app's root run the codemod of the `platform` repo, first `node <platform>/tools/release/codemod-4.ts --dry` to read the list, then without `--dry`. It rewrites every tracked `.ts`, `.tsx`, `.js`, `.mjs`, `.json` and `.jsonc` file: `@firesio/app/ui/*`, `members`, `surface`, `devices` and `shopify` under `platforms/shopify` (`@firesio/app/ui/email` splits: the renderer is `@firesio/app/email`, the team invitation, access request, seats over the limit and review request mails are `@firesio/app/platforms/shopify/email`), the schema paths a hand-written `drizzle.config.ts` names (`./node_modules/@firesio/app/src/<folder>/d1/schema.ts`), the lint globs (`@firesio/app/*/d1` becomes `@firesio/app/**/d1`: the D1 ban must still reach `platforms/shopify/d1`), regex literals and bare source paths a test names. It is idempotent. Then `npm run typecheck`: what it reports is the next step.
+3. Contract 2.0 in the app's own code and tests: `shops()` is `accounts()` (`getStanding`, `block`, `unblock`, `facts`) and `shopify()` (`requestReview`, `adminQuery`); events are `account.joined`, `account.left`, `account.returned`, `account.classified` (emitter `accountJoined`...) instead of `shop.*`; metric keys are `accounts.joined|left|active`; a support author is `customer`; `env.d.ts` types `AccountsCommands`. A staff tool placed on a shop is `placement: "account"`. The package changeset of 4.0.0 lists every name.
+4. `npm run db:generate`, then EDIT the SQL so it only expands (a release migrates before the new code is live): `shop_subscriptions` gains `store` (default `shopify`), `environment` (default `production`), `store_state` and `state`. DELETE any generated `DROP INDEX` (team-up's was `notify_deliveries_dedupe_unique`: the drop goes in a `*_contract.sql` one release later). An app that mirrors `shop_subscriptions` in its own schema (repair does: `plan_subscriptions`) adds the four columns there too, and its stored-subscription mapping accepts the interval `weekly`; `app/migrations.test.ts` (`baseline` is your last migration before this one) fails a drop outside a contract file.
+5. `npm run verify`, the production build (`CLOUDFLARE_ENV=production npx react-router build`).
+6. Deploy (Workers Builds applies the migration, then deploys). On the portal check: the app's `contract_version` is `2.0.0` (`/apps`, "Ask what it offers"), a shop's page shows its plan, standing and tickets, the real-store count and MRR are what they were before, and `system_health` shows no new alert.
+
+---
+
 ## template-v3.4.0: `@firesio/app` 3.4.0 and `@firesio/portal-contract` 1.6.0
 
 An app on 3.3 does, in this order (the package's `packages/app/CHANGELOG.md`, 3.4.0, lists every change):
@@ -23,7 +36,7 @@ An app on 3.3 does, in this order (the package's `packages/app/CHANGELOG.md`, 3.
    an exhaustive `switch` over the news, cms refusal reasons needs a `"stale"` case; flows named `guard:<n>` are now `guard2:<n>` (a running instance runs its stop checks once more).
 5. Opt-in, only when wanted: WhatsApp (`messaging: { channels: { whatsapp: { connectors: [twilio({ channel: "whatsapp" })] } } }` and `firesioSchemaPaths({ messaging: true })`), the content revisions and versions, the
    devices and campaigns features. Declare nothing in the portal's `declared-apps.ts` for them until they are on. `system().describe()` needs no config: the portal reads the groups the app has.
-6. `npm run verify`, the production build (`CLOUDFLARE_ENV=production npx react-router build`), `npm run template:check`.
+6. `npm run verify`, the production build (`CLOUDFLARE_ENV=production npx react-router build`).
 
 ---
 

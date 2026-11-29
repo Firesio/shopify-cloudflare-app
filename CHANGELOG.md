@@ -3,6 +3,15 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v4.0.0
+
+**`@firesio/app` 4.0.0, `@firesio/portal-contract` 2.0.0** (2026-11-29, platform tickets "account model" and "package 4"). The same code, new paths and new words: the three live apps (team-up, VIP Early Access, repair) moved the way `docs/UPGRADING.md` ("template-v4.0.0") says, and the portal speaks 2.0 only from 2026-11-29, so an app still on 3.x or contract 1.x is no longer heard by it. What changed in the template:
+
+- Imports: the Shopify-only entries moved under `platforms/shopify` (`@firesio/app/shopify` is `@firesio/app/platforms/shopify`, `members`, `surface`, `devices` and `ui/*` the same way) and the mail renderer is `@firesio/app/email`. Done by `tools/release/codemod-4.ts` of the `platform` repo; `drizzle.config.ts` and the lint bans (`@firesio/app/**/d1` now, past the deeper folders) followed.
+- Migration `drizzle/0013_firesio_4_0_subscription_store.sql` is EXPAND ONLY: `shop_subscriptions` gains `store` (default `shopify`), `environment` (default `production`), `store_state` and `state`.
+- Tests speak contract 2.0: the `accounts()` group, `account.joined` and `account.left`.
+- Nothing to configure: `createFiresio` is called as before. `@firesio/app/server` (4.1.0) is for an app that is NOT a Shopify app and is not used here.
+
 ## template-v3.4.0 (unreleased)
 
 **`@firesio/app` 3.4.0, `@firesio/portal-contract` 1.6.0.** No code of the template's own had to change (typecheck and lint pass as they were). What to do besides the merge:
