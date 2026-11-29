@@ -92,6 +92,13 @@
       "when": 1795844748661,
       "tag": "0012_firesio_3_18_shopify_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795947457602,
+      "tag": "0013_firesio_4_0_subscription_store",
+      "breakpoints": true
     }
   ]
 }

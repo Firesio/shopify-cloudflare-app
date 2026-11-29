@@ -48,18 +48,18 @@ describe("the Worker's scheduled handler, called through exports.default.schedul
     // A tick puts jobs on the jobs queue; Miniflare would hand them to the Worker on its own clock, in the middle of a later test. Capture them: a test runs a job by delivering it itself.
     record(env.JOBS_QUEUE);
     await installShop(firesio, env, "cron-e2e.myshopify.com", 1_700_000_000_000);
-    expect(await outboxStatus("shop.installed")).toEqual(["pending"]);
+    expect(await outboxStatus("account.joined")).toEqual(["pending"]);
     const portal = record(env.PORTAL_EVENTS);
 
     await tick(exports.default, cron);
-    const first = portal.bodies().filter((body) => typesOf([body])[0] === "shop.installed");
+    const first = portal.bodies().filter((body) => typesOf([body])[0] === "account.joined");
     expect(first).toHaveLength(1);
-    expect(first[0]).toMatchObject({ type: "shop.installed", appSlug: identity.slug, account: { kind: "shopify_shop", id: "cron-e2e.myshopify.com" } });
-    expect(await outboxStatus("shop.installed")).toEqual(["sent"]);
+    expect(first[0]).toMatchObject({ type: "account.joined", appSlug: identity.slug, account: { kind: "shopify_shop", id: "cron-e2e.myshopify.com" } });
+    expect(await outboxStatus("account.joined")).toEqual(["sent"]);
 
     // The next tick finds nothing due: the same event is not sent twice.
     await tick(exports.default, cron);
-    expect(typesOf(portal.bodies()).filter((type) => type === "shop.installed")).toHaveLength(1);
+    expect(typesOf(portal.bodies()).filter((type) => type === "account.joined")).toHaveLength(1);
   });
 
   it("an unreachable portal queue never fails the tick: the event stays in the outbox for the next one", async () => {
@@ -67,14 +67,14 @@ describe("the Worker's scheduled handler, called through exports.default.schedul
     await installShop(firesio, env, "cron-down.myshopify.com", 1_700_000_000_000);
     const spy = vi.spyOn(env.PORTAL_EVENTS, "send").mockRejectedValue(new Error("queue unavailable"));
     await tick(exports.default, CRONS.drainOnly);
-    expect(await outboxStatus("shop.installed")).toEqual(["pending"]);
+    expect(await outboxStatus("account.joined")).toEqual(["pending"]);
     spy.mockRestore();
     const portal = record(env.PORTAL_EVENTS);
     // A failed send backs the row off (`next_attempt_at`): let it fall due again, as the minutes between ticks do.
     await env.DB.prepare(`UPDATE portal_outbox SET next_attempt_at = 0`).run();
     await tick(exports.default, CRONS.drainOnly);
-    expect(typesOf(portal.bodies())).toEqual(["shop.installed"]);
-    expect(await outboxStatus("shop.installed")).toEqual(["sent"]);
+    expect(typesOf(portal.bodies())).toEqual(["account.joined"]);
+    expect(await outboxStatus("account.joined")).toEqual(["sent"]);
   });
 });
 

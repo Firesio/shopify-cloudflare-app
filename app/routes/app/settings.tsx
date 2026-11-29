@@ -10,4 +10,4 @@ const general = firesio.settings.route(GENERAL_SETTINGS, { permission: "app:mana
 
 export const loader = general.loader;
 export const action = general.action;
-export { default } from "@firesio/app/ui/settings/page";
+export { default } from "@firesio/app/platforms/shopify/ui/settings/page";

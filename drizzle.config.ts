@@ -13,7 +13,7 @@ export default defineConfig({
     // The thread store a support case sits on (support runs on conversations since 2.0); `firesioSchemaPaths({ messaging: true })` lists it too when texting is declared.
     "./node_modules/@firesio/app/src/conversations/d1/schema.ts",
     // The staff phone app's tables (`app/core/features.ts`). Always in the history, so switching the part on needs no migration; empty while it is off.
-    "./node_modules/@firesio/app/src/devices/d1/schema.ts",
+    "./node_modules/@firesio/app/src/platforms/shopify/devices/d1/schema.ts",
   ],
   out: "./drizzle",
   casing: "snake_case",

@@ -1,4 +1,4 @@
-import type { BillingCommands, BillingGrantCommands, Received, ShopsCommands, StaffToolsCommands, SupportCommands, SupportOpenCommands, SystemCommands } from "@firesio/portal-contract";
+import type { AccountsCommands, BillingCommands, BillingGrantCommands, Received, StaffToolsCommands, SupportCommands, SupportOpenCommands, SystemCommands } from "@firesio/portal-contract";
 
 /**
  * The portal's view of this app's `AdminApi` over RPC: every input is `unknown` until the app has validated it (`Received`), and the
@@ -6,7 +6,7 @@ import type { BillingCommands, BillingGrantCommands, Received, ShopsCommands, St
  * optional here. It has no `campaigns()` group: campaigns are mail on consent, which needs a sender Cloudflare Email cannot be (`app/notifications/index.ts`).
  */
 interface AdminApiOverRpc extends Rpc.WorkerEntrypointBranded {
-  shops(): Received<ShopsCommands>;
+  accounts(): Received<AccountsCommands>;
   billing(): Received<BillingCommands> & Received<BillingGrantCommands>;
   support(): Received<SupportCommands> & Received<SupportOpenCommands>;
   staffTools(): Received<StaffToolsCommands>;

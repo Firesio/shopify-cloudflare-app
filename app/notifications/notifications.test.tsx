@@ -1,5 +1,5 @@
 import { fakeProvider, testNotify } from "@firesio/app/notify/testing";
-import { i18nWords, reactEmailRenderer } from "@firesio/app/ui/email";
+import { i18nWords, reactEmailRenderer } from "@firesio/app/email";
 import { Text } from "@react-email/components";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";

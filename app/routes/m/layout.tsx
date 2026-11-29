@@ -1,4 +1,4 @@
-import "@firesio/app/ui/devices/public.css";
+import "@firesio/app/platforms/shopify/ui/devices/public.css";
 import { Outlet } from "react-router";
 
 /**

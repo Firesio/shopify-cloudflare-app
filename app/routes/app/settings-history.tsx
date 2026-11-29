@@ -4,4 +4,4 @@ import { firesio } from "~/firesio.server";
 const history = firesio.settings.history({ permission: "app:manage", backPath: "/app/settings" });
 
 export const loader = history.loader;
-export { default } from "@firesio/app/ui/settings/history";
+export { default } from "@firesio/app/platforms/shopify/ui/settings/history";

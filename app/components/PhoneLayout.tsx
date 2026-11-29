@@ -1,4 +1,4 @@
-import "@firesio/app/ui/devices/host.css";
+import "@firesio/app/platforms/shopify/ui/devices/host.css";
 
 /**
  * What the `/app` layout draws around a page on a staff member's phone (surface `pwa`), in place of `EmbeddedProvider`: Polaris alone (there is no App Bridge outside
@@ -7,4 +7,4 @@ import "@firesio/app/ui/devices/host.css";
  * admin and POS never request (built apart even while the switch is off, about 18 KB gzip). A derived app that wants another shell writes its own component with the same props
  * (`PhoneLayoutProps`).
  */
-export { default } from "@firesio/app/ui/frame/phone";
+export { default } from "@firesio/app/platforms/shopify/ui/frame/phone";

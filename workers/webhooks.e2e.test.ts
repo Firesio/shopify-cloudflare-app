@@ -1,6 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { deliver, installShop, type Settlement } from "@firesio/app/preset/testing";
-import { signedWebhookRequest } from "@firesio/app/shopify/testing";
+import { signedWebhookRequest } from "@firesio/app/platforms/shopify/testing";
 import { callCommand, openTicketResultSchema } from "@firesio/portal-contract";
 import { describe, expect, it, vi } from "vitest";
 import { identity } from "~/core/identity";
@@ -61,7 +61,7 @@ describe("app/uninstalled, from the HTTP request to the D1 effect, through the r
   const uninstallWith = (webhookId: string) => () => post({ path: "/webhooks/app/uninstalled", topic: "app/uninstalled", shop, webhookId, payload: { id: 1, domain: shop } });
   const uninstall = uninstallWith("wh-uninstall-1");
 
-  it("is a 200 with one queued message and nothing in D1; the consumer marks the shop uninstalled and queues shop.uninstalled for the portal", async () => {
+  it("is a 200 with one queued message and nothing in D1; the consumer marks the shop uninstalled and queues account.left for the portal", async () => {
     await installShop(firesio, env, shop, 1_700_000_000_000);
     const sent = record(env.WEBHOOK_QUEUE);
     expect((await uninstall()).status).toBe(200);
@@ -76,8 +76,8 @@ describe("app/uninstalled, from the HTTP request to the D1 effect, through the r
     expect(shopRow?.["relationship_status"]).toBe("UNINSTALLED");
     expect(typeof shopRow?.["uninstalled_at"]).toBe("number");
     // The shop's own events, and the plan change the uninstall made (the shop was served a plan; now it is served none).
-    expect([...(await outboxTypes(shop))].sort()).toEqual(["shop.installed", "shop.uninstalled", "subscription.changed"]);
-    const outbox = await env.DB.prepare(`SELECT status, account_kind, event_id FROM portal_outbox WHERE type = 'shop.uninstalled' AND account_id = ?1`).bind(shop).first();
+    expect([...(await outboxTypes(shop))].sort()).toEqual(["account.joined", "account.left", "subscription.changed"]);
+    const outbox = await env.DB.prepare(`SELECT status, account_kind, event_id FROM portal_outbox WHERE type = 'account.left' AND account_id = ?1`).bind(shop).first();
     expect(outbox).toMatchObject({ status: "pending", account_kind: "shopify_shop", event_id: "uninstall_wh-uninstall-1" });
     expect(await count(`SELECT COUNT(*) AS n FROM webhook_deliveries WHERE shop = ?1 AND status = 'processed'`, shop)).toBe(1);
   });
@@ -92,7 +92,7 @@ describe("app/uninstalled, from the HTTP request to the D1 effect, through the r
     const before = await env.DB.prepare(`SELECT uninstalled_at FROM shops WHERE shop = ?1`).bind(shop).first();
 
     expect(await redeliver(sent, uninstall)).toMatchObject({ acked: ["msg-0"], retried: [] });
-    expect([...(await outboxTypes(shop))].sort()).toEqual(["shop.installed", "shop.uninstalled", "subscription.changed"]);
+    expect([...(await outboxTypes(shop))].sort()).toEqual(["account.joined", "account.left", "subscription.changed"]);
     expect(await count(`SELECT COUNT(*) AS n FROM webhook_deliveries WHERE shop = ?1`, shop)).toBe(1);
     expect((await env.DB.prepare(`SELECT uninstalled_at FROM shops WHERE shop = ?1`).bind(shop).first())?.["uninstalled_at"]).toBe(before?.["uninstalled_at"]);
   });
@@ -151,7 +151,7 @@ describe("shop/redact, from the HTTP request to the D1 effect, through the real 
       expect(await rowsOf(table, bystander), `${table} of another shop`).toBeGreaterThan(0);
     }
     expect(await outboxTypes(shop)).toEqual(["account.redacted"]);
-    expect(await outboxTypes(bystander)).toContain("shop.installed");
+    expect(await outboxTypes(bystander)).toContain("account.joined");
     expect(await count(`SELECT COUNT(*) AS n FROM redacted_shops`)).toBe(1);
     expect(await rowsOf("webhook_deliveries", shop)).toBe(0);
   });

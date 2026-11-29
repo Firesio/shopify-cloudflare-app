@@ -1,4 +1,4 @@
-import type { StartPageData } from "@firesio/app/ui/devices";
+import type { StartPageData } from "@firesio/app/platforms/shopify/ui/devices";
 import type { MetaDescriptor } from "react-router";
 import { PHONE_DEVICES } from "~/core/phone";
 import { identity } from "~/core/identity";

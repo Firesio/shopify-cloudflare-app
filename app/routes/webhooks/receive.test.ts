@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { signedWebhookRequest } from "@firesio/app/shopify/testing";
+import { signedWebhookRequest } from "@firesio/app/platforms/shopify/testing";
 import { RouterContextProvider, type ActionFunctionArgs } from "react-router";
 import { describe, expect, it } from "vitest";
 import { setupTestDatabase } from "~/test/database";

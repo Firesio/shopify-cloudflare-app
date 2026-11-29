@@ -1,8 +1,8 @@
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { localeIn } from "@firesio/app";
-import { grantsOf } from "@firesio/app/members";
-import { AppErrorBoundary } from "@firesio/app/ui/shell";
-import { AdminFrame } from "@firesio/app/ui/frame";
+import { grantsOf } from "@firesio/app/platforms/shopify/members";
+import { AppErrorBoundary } from "@firesio/app/platforms/shopify/ui/shell";
+import { AdminFrame } from "@firesio/app/platforms/shopify/ui/frame";
 import { platformOf } from "@firesio/app/notify/push";
 import { lazy } from "react";
 import type { HeadersFunction, LoaderFunctionArgs, MiddlewareFunction, ShouldRevalidateFunction } from "react-router";

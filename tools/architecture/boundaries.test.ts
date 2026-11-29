@@ -220,7 +220,7 @@ describe("the import bans (eslint.config.js)", () => {
     ["a query builder", `import { eq } from "drizzle-orm";\nexport const used = eq;`],
     ["the Worker env", READS_ENV],
     ["a value of the preset", `import { DAILY_CRON } from "@firesio/app";\nexport const used = DAILY_CRON;`],
-    ["a package page", `import { Notice } from "@firesio/app/ui/shell";\nexport const used = Notice;`],
+    ["a package page", `import { Notice } from "@firesio/app/platforms/shopify/ui/shell";\nexport const used = Notice;`],
     ["a D1 adapter of the package", `import * as d1 from "@firesio/app/support/d1";\nexport const used = d1;`],
   ])("refuses %s in core", async (_label, code) => {
     expect(await ban("app/core/orders/probe.ts", code)).not.toEqual([]);

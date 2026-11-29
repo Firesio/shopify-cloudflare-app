@@ -21,22 +21,22 @@ const admin = () => env.PORTAL_ADMIN_API;
 describe("the AdminApi entrypoint over a service binding: shops", () => {
   it("answers getStanding for an installed shop, and 'unknown account' for one it never saw", async () => {
     await installShop(firesio, env, "admin-one.myshopify.com", 1_700_000_000_000);
-    const known = await callCommand(() => admin().shops().getStanding({ account: account("admin-one.myshopify.com") }), standingSchema);
+    const known = await callCommand(() => admin().accounts().getStanding({ account: account("admin-one.myshopify.com") }), standingSchema);
     expect(known).toEqual({ ok: true, value: { state: "active" } });
-    const unknown = await callCommand(() => admin().shops().getStanding({ account: account("never-seen.myshopify.com") }), standingSchema);
+    const unknown = await callCommand(() => admin().accounts().getStanding({ account: account("never-seen.myshopify.com") }), standingSchema);
     expect(unknown).toEqual({ ok: false, reason: "unknown account" });
   });
 
   it("blocks an account with blockAccount and reports the standing it left behind", async () => {
     await installShop(firesio, env, "admin-two.myshopify.com", 1_700_000_000_000);
-    const blocked = await callCommand(() => admin().shops().blockAccount({ account: account("admin-two.myshopify.com"), requestId: "block-2", reason: "chargeback", actor: "staff_1" }), standingSchema);
+    const blocked = await callCommand(() => admin().accounts().block({ account: account("admin-two.myshopify.com"), requestId: "block-2", reason: "chargeback", actor: "staff_1" }), standingSchema);
     expect(blocked.ok && blocked.value.state).toBe("blocked");
-    const again = await callCommand(() => admin().shops().getStanding({ account: account("admin-two.myshopify.com") }), standingSchema);
+    const again = await callCommand(() => admin().accounts().getStanding({ account: account("admin-two.myshopify.com") }), standingSchema);
     expect(again.ok && again.value).toMatchObject({ state: "blocked", reason: "chargeback (by staff_1)" });
   });
 
   it("validates its input itself: a malformed account is a refusal, never a throw across the binding", async () => {
-    const refused = await callCommand(() => admin().shops().getStanding({ account: { kind: "shopify_shop" } }), standingSchema);
+    const refused = await callCommand(() => admin().accounts().getStanding({ account: { kind: "shopify_shop" } }), standingSchema);
     expect(refused.ok).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe("the AdminApi entrypoint over a service binding: shops", () => {
       for (const name of Object.getOwnPropertyNames(proto)) methods.add(name);
     }
     // Campaigns are ON: the team's announcements are service notices, transactional on the `notifications` stream over Cloudflare Email.
-    expect([...methods]).toEqual(expect.arrayContaining(["shops", "billing", "support", "staffTools", "system", "campaigns"]));
+    expect([...methods]).toEqual(expect.arrayContaining(["accounts", "shopify", "billing", "support", "staffTools", "system", "campaigns"]));
   });
 });
 

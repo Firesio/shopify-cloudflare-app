@@ -1,7 +1,7 @@
 import { localeIn } from "@firesio/app";
-import { grantsOf } from "@firesio/app/members";
-import { NEWS_DISMISS, NewsCard } from "@firesio/app/ui/news";
-import { SetupChecklist } from "@firesio/app/ui/setup";
+import { grantsOf } from "@firesio/app/platforms/shopify/members";
+import { NEWS_DISMISS, NewsCard } from "@firesio/app/platforms/shopify/ui/news";
+import { SetupChecklist } from "@firesio/app/platforms/shopify/ui/setup";
 import { useLoaderData } from "react-router";
 import type { ActionFunctionArgs } from "react-router";
 import { HomeView } from "~/components/HomeView";

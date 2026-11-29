@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { redirect, useLoaderData } from "react-router";
 import { installTarget } from "@firesio/app/shell";
-import { languageMetaOf } from "@firesio/app/ui/language";
+import { languageMetaOf } from "@firesio/app/platforms/shopify/ui/language";
 import { identity } from "~/core/identity";
 import { firesio } from "~/firesio.server";
 

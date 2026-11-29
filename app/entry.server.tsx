@@ -1,5 +1,5 @@
 import { renderErrorLog } from "@firesio/app/shell";
-import { describeRequestError } from "@firesio/app/ui/shell";
+import { describeRequestError } from "@firesio/app/platforms/shopify/ui/shell";
 import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 import { ServerRouter, type EntryContext } from "react-router";

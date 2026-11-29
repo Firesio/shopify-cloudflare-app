@@ -1,8 +1,8 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useLocation } from "react-router";
 import type { LoaderFunctionArgs, ShouldRevalidateFunction } from "react-router";
-import { RootErrorBoundary } from "@firesio/app/ui/shell";
+import { RootErrorBoundary } from "@firesio/app/platforms/shopify/ui/shell";
 import "@shopify/app-bridge-types";
-import { useHtmlLanguage } from "@firesio/app/ui/language";
+import { useHtmlLanguage } from "@firesio/app/platforms/shopify/ui/language";
 import { firesio } from "~/firesio.server";
 import { requestLanguage } from "~/i18n/request.server";
 

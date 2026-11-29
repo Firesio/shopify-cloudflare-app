@@ -1,6 +1,6 @@
-import { contactContext, contactLabelsOf } from "@firesio/app/ui/support";
-import Contact from "@firesio/app/ui/support/contact";
-import { languageMetaOf } from "@firesio/app/ui/language";
+import { contactContext, contactLabelsOf } from "@firesio/app/platforms/shopify/ui/support";
+import Contact from "@firesio/app/platforms/shopify/ui/support/contact";
+import { languageMetaOf } from "@firesio/app/platforms/shopify/ui/language";
 import type { MetaFunction, MiddlewareFunction } from "react-router";
 import { identity } from "~/core/identity";
 import { firesio } from "~/firesio.server";
@@ -11,7 +11,7 @@ import { firesio } from "~/firesio.server";
  * Turnstile key, set per request. `service` is null while support is off (`support: false` in firesio.server.ts) and the page then
  * answers 503. Only the frame around the form is the app's: the placeholder below goes when the real help text is written.
  */
-export { action, loader } from "@firesio/app/ui/support/contact";
+export { action, loader } from "@firesio/app/platforms/shopify/ui/support/contact";
 
 export const middleware: MiddlewareFunction[] = [
   ({ context, request }, next) => {

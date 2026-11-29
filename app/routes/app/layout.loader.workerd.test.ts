@@ -1,6 +1,6 @@
 import { RouterContextProvider, type LoaderFunctionArgs } from "react-router";
 import { describe, expect, it } from "vitest";
-import { isShellLabels } from "@firesio/app/ui/shell";
+import { isShellLabels } from "@firesio/app/platforms/shopify/ui/shell";
 import { firesio } from "~/firesio.server";
 import { I18N } from "~/i18n";
 import { loader as rootLoader } from "~/root";

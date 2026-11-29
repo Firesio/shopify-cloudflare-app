@@ -1,6 +1,6 @@
 import type { Layout } from "@firesio/app/notify";
 import type { AppServices } from "~/core/app-services";
-import { asNode, Unsubscribe } from "@firesio/app/ui/email";
+import { asNode, Unsubscribe } from "@firesio/app/email";
 import { Body, Container, Head, Hr, Html, Img, Preview, Text } from "@react-email/components";
 import { identity } from "~/core/identity";
 import { I18N } from "~/i18n";

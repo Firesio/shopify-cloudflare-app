@@ -1,4 +1,4 @@
-import { CmsArticle, cmsMeta } from "@firesio/app/ui/cms";
+import { CmsArticle, cmsMeta } from "@firesio/app/platforms/shopify/ui/cms";
 import type { HeadersFunction, LoaderFunctionArgs, MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 import { identity } from "~/core/identity";

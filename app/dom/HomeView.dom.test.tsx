@@ -1,4 +1,4 @@
-import { pageOnEverySurface } from "@firesio/app/ui/surface/testing";
+import { pageOnEverySurface } from "@firesio/app/platforms/shopify/ui/surface/testing";
 import { describe, expect, it } from "vitest";
 import { HomeView } from "~/components/HomeView";
 import { homeLabelsOf } from "~/i18n/labels";

@@ -22,7 +22,7 @@ const CLOCK_SYNTAX = [
   { selector: "MemberExpression[property.name='randomUUID'][object.type='MemberExpression'][object.property.name='crypto']", message: "Take ids from firesio.services().runtime." },
 ];
 const VOCABULARY_ONLY = "A vocabulary holds `as const` value lists and the types read from them, and imports nothing: db reads it for its CHECK constraints. A rule over the values is core's, in another file.";
-const NO_PACKAGE_PAGES = { group: ["@firesio/app/ui", "@firesio/app/ui/*"], message: "The package's pages are React: mounted by app/routes, never imported here." };
+const NO_PACKAGE_PAGES = { group: ["@firesio/app/platforms/shopify/ui", "@firesio/app/platforms/shopify/ui/*"], message: "The package's pages are React: mounted by app/routes, never imported here." };
 
 export default tseslint.config(
   {
@@ -157,7 +157,7 @@ export default tseslint.config(
         "error",
         {
           paths: [{ name: "@firesio/app", message: "core/ declares and decides; the preset is app/firesio.server.ts's (a type import is fine).", allowTypeImports: true }, ...NO_REACT],
-          patterns: [NO_WORKER_ENV, NO_QUERY_BUILDER, NO_PACKAGE_PAGES, { group: ["@firesio/app/*/d1", "@firesio/app/preset/*"], message: "core/ takes ports: the D1 adapters and the preset's parts are wired outside it." }],
+          patterns: [NO_WORKER_ENV, NO_QUERY_BUILDER, NO_PACKAGE_PAGES, { group: ["@firesio/app/**/d1", "@firesio/app/preset/*"], message: "core/ takes ports: the D1 adapters and the preset's parts are wired outside it." }],
         },
       ],
       "no-restricted-globals": ["error", { name: "fetch", message: "core/ takes I/O as arguments; do not call fetch." }],

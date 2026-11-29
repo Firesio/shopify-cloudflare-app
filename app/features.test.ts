@@ -62,7 +62,7 @@ export function phoneFindings(wiring: Wiring): string[] {
   }
   if (!GUARDED_LAZY.test(wiring.layoutSource)) findings.push("app/routes/app/layout.tsx does not load the phone shell with `PWA ? lazy(() => import(\"~/components/PhoneLayout\")) : null`");
   if ((wiring.wranglerSource.match(/"DEVICE_LINK_LIMITER"/g) ?? []).length < 2) findings.push("wrangler.jsonc must declare the DEVICE_LINK_LIMITER rate limit at the top level AND under env.production (bindings are not inherited)");
-  if (!wiring.drizzleSource.includes("@firesio/app/src/devices/d1/schema.ts")) findings.push("drizzle.config.ts must list @firesio/app/src/devices/d1/schema.ts, so the three device tables are in the migration history before the switch is turned on");
+  if (!wiring.drizzleSource.includes("@firesio/app/src/platforms/shopify/devices/d1/schema.ts")) findings.push("drizzle.config.ts must list @firesio/app/src/platforms/shopify/devices/d1/schema.ts, so the three device tables are in the migration history before the switch is turned on");
   for (const icon of PHONE_DEVICES.manifest?.icons ?? []) {
     if (!wiring.fileExists(path.join("public", icon.src))) findings.push(`the manifest names ${icon.src} but public${icon.src} does not exist`);
   }

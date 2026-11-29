@@ -1,4 +1,4 @@
-import { PageActions, PagePrimaryAction } from "@firesio/app/ui/surface";
+import { PageActions, PagePrimaryAction } from "@firesio/app/platforms/shopify/ui/surface";
 import type { ReactNode } from "react";
 import { identity } from "~/core/identity";
 import type { HomeLabels } from "~/i18n/labels";

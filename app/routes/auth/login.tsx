@@ -1,6 +1,6 @@
 import type { LoginError } from "@shopify/shopify-app-react-router/server";
 import { LoginErrorType } from "@shopify/shopify-app-react-router/server";
-import { EmbeddedProvider } from "@firesio/app/ui/shell";
+import { EmbeddedProvider } from "@firesio/app/platforms/shopify/ui/shell";
 import { useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Form, redirect, useActionData, useLoaderData } from "react-router";

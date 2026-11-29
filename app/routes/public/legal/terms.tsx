@@ -1,4 +1,4 @@
-import { languageMetaOf } from "@firesio/app/ui/language";
+import { languageMetaOf } from "@firesio/app/platforms/shopify/ui/language";
 import type { MetaFunction } from "react-router";
 import { identity } from "~/core/identity";
 

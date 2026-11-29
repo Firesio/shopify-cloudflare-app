@@ -1,4 +1,4 @@
-import { defineMembers } from "@firesio/app/members";
+import { defineMembers } from "@firesio/app/platforms/shopify/members";
 
 /**
  * THE ONE PLACE an app decides how its members work (`@firesio/app/members`). The names every app shares are built in: the roles `owner` and

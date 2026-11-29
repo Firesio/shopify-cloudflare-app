@@ -1,4 +1,4 @@
-import type { PhoneNavItem } from "@firesio/app/ui/devices";
+import type { PhoneNavItem } from "@firesio/app/platforms/shopify/ui/devices";
 import { PHONE_PATHS } from "~/core/phone";
 import type { NavLabels } from "~/i18n/labels";
 

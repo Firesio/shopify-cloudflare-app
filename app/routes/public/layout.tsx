@@ -1,7 +1,7 @@
 import type { HeadersFunction, LinksFunction, LoaderFunctionArgs } from "react-router";
 import { data, Link, Outlet, useLoaderData } from "react-router";
 import { installTarget } from "@firesio/app/shell";
-import { LanguageSwitcher, useLanguagePath } from "@firesio/app/ui/language";
+import { LanguageSwitcher, useLanguagePath } from "@firesio/app/platforms/shopify/ui/language";
 import { identity } from "~/core/identity";
 import { supportMailDomain } from "@firesio/app/support";
 import { firesio } from "~/firesio.server";

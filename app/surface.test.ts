@@ -1,4 +1,4 @@
-import { pageActionsFindings, reportRouteFindings } from "@firesio/app/ui/surface/testing/guard";
+import { pageActionsFindings, reportRouteFindings } from "@firesio/app/platforms/shopify/ui/surface/testing/guard";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
