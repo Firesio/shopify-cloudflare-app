@@ -78,9 +78,8 @@ tools/         architecture tests; eslint.boundaries.js is the layer table
 ```
 
 The layers and the bans (no `as`, no `any`, no `Date.now` or `randomUUID` outside tests (the preset's runtime reads them), files at most 400 lines, functions at
-most 40) are enforced by `npm run lint`; `npm run verify` runs typecheck, lint and every test. CI (`.github/workflows/verify.yml`)
-runs it plus a production build only on a pull request that touches code, on a template tag `template-v*` (a derived app picks its own pattern), or by hand (to save
-Actions minutes); a push to `main` runs no CI, so run `npm run verify` before you push.
+most 40) are enforced by `npm run lint`; `npm run verify` runs typecheck, lint and every test. There is no GitHub CI:
+the `pre-push` hook (`.githooks/pre-push`) runs it plus a production build before any push to `main` and refuses the push when either is red.
 
 ## What an app writes
 

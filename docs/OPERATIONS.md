@@ -67,15 +67,16 @@ and deploys production**. The settings (Workers & Pages > the Worker > Settings 
 | Setting        | Value                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------- |
 | Branch         | `main`                                                                                         |
-| Build command  | `npm run verify && npm run build`                                                              |
+| Build command  | `npm run build`                                                                                |
 | Deploy command | `npx wrangler deploy`                                                                          |
 | Build variable | `CLOUDFLARE_ENV=production` (selects `env.production`; without it the build bakes local config) |
 
-**Why the build command runs `npm run verify`.** A push to `main` is a release and used to deploy without running any test: `npm run build` alone only compiles. Builds run the build
-command before the deploy command, so a verify that fails fails the build and (to be confirmed, see below) nothing deploys. `verify` is `wrangler types --check`, the type check, lint and the whole
-suite (workerd and jsdom included; outbound network is blocked in the tests, so it needs nothing but the install). A build may take 20 minutes and a paid account has 6,000 build minutes
-a month: the suite runs in about a minute and a half. **Not yet verified:** that a failing build command stops the deploy command. Verify it ONCE, on a throwaway Worker connected to a
-throwaway branch, with a deliberately failing test, before relying on it; until then `npm run verify` before every push is still the rule (`CLAUDE.md`).
+**The release gate is the `pre-push` hook, not the build.** A push to `main` is a release. A Workers Builds build stops at 20 minutes (4 vCPU, 8 GB) and runs a
+suite several times slower than a laptop: the VIP app's verify took 17 of them on 2026-11-30, and the larger apps cannot fit. So the build only builds, and
+`.githooks/pre-push` (on through `npm install`, like the pre-commit hook) runs `npm run verify` and the production build before any push that updates
+`main`, and refuses the push when either is red: nothing red reaches `main`, so nothing red deploys. It tests exactly what is pushed (a clean tree, the
+pushed commit is HEAD) and runs with no `GIT_*` variable, so a test that makes a temporary repository never touches this one. Never bypass it with
+`--no-verify`.
 
 `npm run build` runs `scripts/ci-release.mjs` after the Vite build. It acts only inside Workers Builds (`WORKERS_CI`): it first runs
 `npm run check:placeholders` (fatal: a placeholder, a route, queue or webhook that drifted stops the build before anything is applied), then applies
@@ -83,8 +84,7 @@ the D1 migrations to the production database `wrangler.jsonc` names under `env.p
 config with the repository's pinned Shopify CLI, only when the commits touched `shopify.app.toml` or `extensions/`. Two optional
 build variables: `D1_MIGRATIONS_API_TOKEN` (a token that may edit D1, used for the migration step when the build's own token may not)
 and `SHOPIFY_APP_AUTOMATION_TOKEN` (without it the Shopify deploy is skipped; the build never logs anything about its value).
-`@react-router/dev` is a devDependency: the build runs after `npm ci`/`npm clean-install`, which installs devDependencies (the Vite, Cloudflare and Wrangler tooling the build needs are devDependencies too), so it needs no special setting. Run `npm run verify` yourself before pushing to `main` all the same (a red build costs minutes; a green push is a release); CI (`.github/workflows/verify.yml`) runs it only on a pull request that touches code,
-on a `template-v*` tag (a derived app picks its own pattern in `verify.yml`) or by hand. Runtime secrets are not build variables; they stay on the Worker. Installing the private `@firesio`
+`@react-router/dev` is a devDependency: the build runs after `npm ci`/`npm clean-install`, which installs devDependencies (the Vite, Cloudflare and Wrangler tooling the build needs are devDependencies too), so it needs no special setting. There is no GitHub CI (removed 2026-11-30, as in the live apps): the `pre-push` hook is the gate. Runtime secrets are not build variables; they stay on the Worker. Installing the private `@firesio`
 packages in the build needs `NPM_TOKEN` as a build variable (a read-only `read:packages` token); that this works in Workers Builds is not
 yet verified, so check the first build.
 

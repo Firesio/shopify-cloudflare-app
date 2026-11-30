@@ -3,6 +3,13 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v4.2.1
+
+**The release gate moves to a `pre-push` hook; no GitHub CI** (2026-11-30). A Workers Builds build stops at 20 minutes, too short for a real suite there (the VIP app's verify took 17), so the build only builds, and `.githooks/pre-push` runs `npm run verify` and the production build before any push that updates `main`, refusing the push when either is red. It tests what is pushed (clean tree, the pushed commit is HEAD) and runs with no `GIT_*` variable (a test that makes a temporary git repository would otherwise act on the app's own).
+
+- Take `.githooks/pre-push`; delete `.github/workflows/verify.yml` (and the app's own GitHub CI, if any). In Workers Builds the build command is `npm run build`.
+- Nothing else changes; `npm install` already points git at `.githooks/`.
+
 ## template-v4.2.0
 
 **`@firesio/app` 4.2.0** (2026-11-30, platform ticket 54). Nothing changes for a Shopify app: 4.1 and 4.2 only ADD (`@firesio/app/server` and `@firesio/app/inbox` for apps that are not Shopify apps, `serverFetch`, `services.standing`, `grants.accept`, `flags.for({ account })`, `accountCaller`, `withinLimit` also from `@firesio/app/core`). Defaults are unchanged: `plansPurgeTables()`, `withSecurityHeaders` (still `PUBLIC_CSP` unless `defaultPolicy` is given), `flags.for({ shop })`, the preset's `withinLimit` (the same function, now in `core`). The one behaviour change, `mrrFromGroups` counting a `WEEKLY` charge as 52 weeks over 12 months, does not touch a Shopify charge (every 30 days or annual).

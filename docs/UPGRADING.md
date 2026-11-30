@@ -5,7 +5,7 @@ Each says what it affects and gives a checklist you can follow mechanically. The
 hand-written wiring, the adapters, the entitlement service) is in git (`git log -- docs/UPGRADING.md`); none of it applies to
 a template that is the preset plus one config file.
 
-> The template ships one workflow, `.github/workflows/verify.yml` (`npm run verify` and a production build). It runs only on a pull request that touches code, on a `template-v*` tag (a derived app picks its own pattern) or by hand; there is no Dependabot. Deploys come from Cloudflare Workers Builds and run no CI, and the pre-commit hook (`.githooks/pre-commit`) is the local gate.
+> The template ships no GitHub workflow and no Dependabot. Deploys come from Cloudflare Workers Builds, which runs no test; the gates are local: the pre-commit hook (`.githooks/pre-commit`, staged lint and typecheck) and the pre-push hook (`.githooks/pre-push`, `npm run verify` and a production build before any push to `main`).
 
 ---
 

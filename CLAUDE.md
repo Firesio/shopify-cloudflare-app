@@ -16,7 +16,7 @@ Derived apps replace the placeholders (`TODO:` values, the sample plans, the hom
 - `npm run new-app -- <slug> "<Name>"`: rename a fresh copy everywhere and list the Cloudflare resources to create (creates nothing).
 - `npx vitest related --run <files>`; `npm run test:quick` for the inner loop.
 - `npm run db:generate`: after changing `app/db/schema.ts` or a library's schema (`drizzle.config.ts` lists the app's schema plus `firesioSchemaPaths()` from `@firesio/app/preset/schema`). Check the SQL by hand: the app owns its migrations, a derived app holds rows, and a release applies migrations BEFORE its code is live while D1 does not roll back: **expand only**, a removal is a later `*_contract.sql` file (`.claude/rules/data.md`, `tools/architecture/migration-guard.test.ts`). The generator asks "created or renamed?" and needs a terminal.
-- `npm run cf:deploy`: verify, production build, D1 migrations, deploy. Never split build and deploy. Normal releases deploy by themselves when `main` changes (Workers Builds, build command `npm run verify && npm run build`: `docs/OPERATIONS.md`).
+- `npm run cf:deploy`: verify, production build, D1 migrations, deploy. Never split build and deploy. Normal releases deploy by themselves when `main` changes (Workers Builds, build command `npm run build`); the gate before them is the `pre-push` hook (`docs/OPERATIONS.md`).
 - `docs/migrating-to-2.0.md`: moving an app that is on `@firesio/app` 1.x (and the template's own 2.0 move) to 2.0, in order.
 - `@firesio/app` and `@firesio/portal-contract` install from GitHub Packages with a read-only `NPM_TOKEN` (`.npmrc` references the variable, never a literal token).
 
@@ -100,7 +100,7 @@ A value added to the list changes the CHECK, so `npm run db:generate` writes the
 - **Every service in `wrangler.jsonc` has a written reason** (`.claude/rules/cloudflare.md`); a binding added to one environment and forgotten in the other fails `scripts/wrangler-bindings.test.mjs`.
 - **Named-environment bindings are not inherited**: re-declare every one under `env.production`. `scripts/wrangler-bindings.test.mjs` compares the two lists.
 - `compatibility_date` is the package's ONE shared date (`COMPATIBILITY_DATE` of `@firesio/app`, held by `tools/architecture/compatibility-date.test.ts`). Do not raise it to 2026-11-17 or later without testing (the new module registry becomes the default, `request.signal` aborts when the client leaves).
-- A push to `main` deploys production (Workers Builds). Its build command runs `npm run verify` first (`docs/OPERATIONS.md`, "Automatic deploys"), but run it yourself before pushing: a red build is a lost minute, a green push is a release.
+- A push to `main` deploys production (Workers Builds). The `pre-push` hook (`.githooks/pre-push`) runs `npm run verify` and the production build first and refuses the push when either is red (`docs/OPERATIONS.md`, "Automatic deploys"). There is no GitHub CI.
 - **Rollback first, data second** (`docs/OPERATIONS.md`, "Incident"): `wrangler rollback`, then D1 Time Travel only for damaged data. D1 does not roll back with the Worker, so migrations expand first and contract a release later.
 
 ## No Cheating: banned, always

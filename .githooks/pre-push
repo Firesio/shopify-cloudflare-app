@@ -1,0 +1,40 @@
+#!/bin/sh
+# The release gate. A push that updates `main` IS a release: Cloudflare Workers Builds deploys it without running any test
+# (a Workers Builds build stops at 20 minutes, too short for the whole suite there), and there is no GitHub CI. So the push
+# itself runs `npm run verify` and the production build first, and is refused when either is red: nothing red reaches main,
+# so nothing red deploys. A push to any other branch is not gated.
+#
+# It checks what is pushed: the tree must be clean and the commit pushed to main must be HEAD (commit or stash first).
+# Never bypass it with --no-verify; fix what it reports.
+
+# Git runs a hook with GIT_DIR (and other GIT_* variables) pointing at THIS repository. A test that runs git in a temporary
+# repository would then act on this one (it did once: a stray commit, core.bare set to true, a test identity in the config).
+# The gate runs with none of them; git below finds the repository from the working directory, as it does in a shell.
+for name in $(env | sed -n 's/^\(GIT_[A-Za-z_]*\)=.*/\1/p'); do unset "$name"; done
+
+zero=0000000000000000000000000000000000000000
+gate=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then gate="$local_sha"; fi
+done
+[ -z "$gate" ] && exit 0
+
+if [ "$gate" != "$(git rev-parse HEAD)" ]; then
+  echo "✖ pre-push: main gets $gate, which is not HEAD; check it out (or push HEAD) so the gate tests what is released."
+  exit 1
+fi
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "✖ pre-push: uncommitted changes; commit or stash them so the gate tests exactly what is released."
+  exit 1
+fi
+
+echo "▶ pre-push: main is a release — npm run verify, then the production build…"
+if ! npm run -s verify; then
+  echo "✖ pre-push: verify is red — not pushed, nothing deploys."
+  exit 1
+fi
+if ! CLOUDFLARE_ENV=production npx react-router build >/dev/null; then
+  echo "✖ pre-push: the production build failed — not pushed, nothing deploys."
+  exit 1
+fi
+echo "✔ pre-push: green — pushing main (Workers Builds deploys it)."
