@@ -28,6 +28,15 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   exit 1
 fi
 
+# A commit that already passed here is not checked again: a long verify can outlast the connection git opened to the
+# remote before running this hook (it did: 7 minutes, then the push failed), so pushing the same commit again goes
+# through at once. The record is in this checkout's git directory, never in a commit.
+stamp="$(git rev-parse --git-dir)/pre-push-verified"
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$gate" ]; then
+  echo "✔ pre-push: $gate already passed verify and the production build here — pushing main."
+  exit 0
+fi
+
 echo "▶ pre-push: main is a release — npm run verify, then the production build…"
 if ! npm run -s verify; then
   echo "✖ pre-push: verify is red — not pushed, nothing deploys."
@@ -37,4 +46,5 @@ if ! CLOUDFLARE_ENV=production npx react-router build >/dev/null; then
   echo "✖ pre-push: the production build failed — not pushed, nothing deploys."
   exit 1
 fi
-echo "✔ pre-push: green — pushing main (Workers Builds deploys it)."
+echo "$gate" > "$stamp"
+echo "✔ pre-push: green — pushing main (Workers Builds deploys it). If the push then fails on the connection, push again: this commit is recorded as checked."
