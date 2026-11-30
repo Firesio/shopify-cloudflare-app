@@ -9,6 +9,10 @@ a template that is the preset plus one config file.
 
 ---
 
+## template-v4.2.0: `@firesio/app` 4.2.0
+
+From 4.0: `npm install @firesio/app@^4.2.0`, then `npm run verify` and the production build. Nothing else: 4.1 and 4.2 only add entries a Shopify app does not use, and every default it relies on is unchanged (`CHANGELOG.md`, "template-v4.2.0"). The three live apps moved this way on 2026-11-30.
+
 ## template-v4.0.0: `@firesio/app` 4.0.0 and `@firesio/portal-contract` 2.0.0
 
 A major release, done on three live apps (team-up, VIP Early Access, repair) on 2026-11-29. The portal answers contract 2.0 only from that day (its bridge for 1.x apps is gone), so move, deploy, then check `describe()`. An app on 3.x does, in this order:
