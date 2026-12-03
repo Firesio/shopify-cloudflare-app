@@ -3,6 +3,13 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v4.4.1
+
+**`@firesio/app` 4.4.1** (2026-12-03). Nothing to change in an app's code, config or database (unless the app overrides `plans` translations outside the 8 shipped package locales, in which case add `plans.line.pendingChangeNoDate` and `plans.billingCycleNote`).
+
+- `@firesio/app` `^4.4.1` in `package.json` and the lockfile.
+- 4.4.1: improves the Shopify plans downgrade UX in `@firesio/app`: adds a `pendingChangeNoDate` fallback message when `pendingChange.at` is missing/empty (`{{plan}}` placeholder), and adds a 30-day `billingCycleNote` explaining that Shopify bills app subscriptions at the end of the current 30-day billing cycle (so a mid-cycle downgrade or cancellation stops future renewals at the higher rate while the current cycle's final invoice still applies), across all 8 package locales (`de`, `en`, `es`, `fr`, `it`, `ja`, `pt-BR`, `sv`).
+
 ## template-v4.4.0
 
 **`@firesio/app` 4.4.0** (2026-12-03, platform ticket 57 A2). Nothing to change in an app's code, config or database.
