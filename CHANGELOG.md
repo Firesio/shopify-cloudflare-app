@@ -3,6 +3,14 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v4.4.0
+
+**`@firesio/app` 4.4.0** (2026-12-03, platform ticket 57 A2). Nothing to change in an app's code, config or database.
+
+- `@firesio/app` `^4.4.0` in `package.json` and the lockfile.
+- 4.4.0: the daily `accounts.joined` and `accounts.left` count real stores only, the same shops as `accounts.active` (facts read at least once, not a development, staff, paused or closed store), so a day's installs minus its uninstalls is the change of the real stores. The numbers the app reports from the next snapshot on change; days already sent keep their values until the app backfills its history. The in-memory shops of `@firesio/app/preset/testing` follow the same rule, so a test that seeds an install with no facts read now counts 0.
+- Also taken with this tag (4.3.0, 4.3.1, nothing to do): a content page's `<title>` drops the site name past 60 characters and its description is cut at 160 (`cmsMeta`, `cmsListMeta`), `seoTitle` and `seoDescription` are exported, `@firesio/app/shell/edge-cache` (`withEdgeCache`) caches the public pages a Worker declares `public` with an `s-maxage` (opt in by wrapping the Worker's `fetch`), and `decide` and `extract` read a model answer the `AI` binding hands back as a `Response`.
+
 ## template-v4.2.1
 
 **The release gate moves to a `pre-push` hook; no GitHub CI** (2026-11-30). A Workers Builds build stops at 20 minutes, too short for a real suite there (the VIP app's verify took 17), so the build only builds, and `.githooks/pre-push` runs `npm run verify` and the production build before any push that updates `main`, refusing the push when either is red. It tests what is pushed (clean tree, the pushed commit is HEAD) and runs with no `GIT_*` variable (a test that makes a temporary git repository would otherwise act on the app's own).
