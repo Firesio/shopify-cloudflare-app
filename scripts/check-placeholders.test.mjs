@@ -61,7 +61,7 @@ function validFiles() {
     workers_dev: false,
     preview_urls: false,
     ratelimits: [{ name: "SUPPORT_LIMITER" }, { name: "SUPPORT_FORM_LIMITER" }, { name: "SUPPORT_MAIL_LIMITER" }],
-    triggers: { crons: ["30 3 * * *", "* * * * *"] },
+    triggers: { crons: ["30 3 * * *", "0 * * * *"] },
   };
   // The top level (development) names its queues without the production suffix.
   const development = { ...structuredClone(production), queues: queuesOf("useful-app", "", "portal-events") };
@@ -91,12 +91,12 @@ test("refuses a plan table, public page or home page that is still template copy
   assert.match(home[0], /app\/routes\/app\/home\.tsx is still the template's placeholder page/);
 });
 
-test("requires both the drain cron and the daily cron in production", () => {
-  const noDrain = validFiles();
-  noDrain.wrangler.env.production.triggers = { crons: ["30 3 * * *"] };
-  assert.match(validateLaunchContract(noDrain).join("\n"), /drain cron/);
+test("requires both the hourly cron and the daily cron in production", () => {
+  const noHourly = validFiles();
+  noHourly.wrangler.env.production.triggers = { crons: ["30 3 * * *"] };
+  assert.match(validateLaunchContract(noHourly).join("\n"), /hourly cron/);
   const noDaily = validFiles();
-  noDaily.wrangler.env.production.triggers = { crons: ["* * * * *"] };
+  noDaily.wrangler.env.production.triggers = { crons: ["0 * * * *"] };
   assert.match(validateLaunchContract(noDaily).join("\n"), /daily cron/);
 });
 

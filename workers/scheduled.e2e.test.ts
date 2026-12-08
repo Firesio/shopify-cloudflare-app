@@ -47,7 +47,12 @@ describe("the Worker's scheduled handler, called through exports.default.schedul
   it.each(Object.entries(CRONS))("the %s cron (%s) drains a waiting event into PORTAL_EVENTS, once", async (_name, cron) => {
     // A tick puts jobs on the jobs queue; Miniflare would hand them to the Worker on its own clock, in the middle of a later test. Capture them: a test runs a job by delivering it itself.
     record(env.JOBS_QUEUE);
+    // Simulate a row that missed the immediate waitUntil drain (e.g. isolate evicted) so the fallback cron must pick it up.
+    const spy = vi.spyOn(env.PORTAL_EVENTS, "send").mockRejectedValue(new Error("transient outage"));
     await installShop(firesio, env, "cron-e2e.myshopify.com", 1_700_000_000_000);
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    spy.mockRestore();
+    await env.DB.prepare(`UPDATE portal_outbox SET status = 'pending', next_attempt_at = 0`).run();
     expect(await outboxStatus("account.joined")).toEqual(["pending"]);
     const portal = record(env.PORTAL_EVENTS);
 
@@ -64,8 +69,10 @@ describe("the Worker's scheduled handler, called through exports.default.schedul
 
   it("an unreachable portal queue never fails the tick: the event stays in the outbox for the next one", async () => {
     record(env.JOBS_QUEUE);
-    await installShop(firesio, env, "cron-down.myshopify.com", 1_700_000_000_000);
     const spy = vi.spyOn(env.PORTAL_EVENTS, "send").mockRejectedValue(new Error("queue unavailable"));
+    await installShop(firesio, env, "cron-down.myshopify.com", 1_700_000_000_000);
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    await env.DB.prepare(`UPDATE portal_outbox SET next_attempt_at = 0`).run();
     await tick(exports.default, CRONS.drainOnly);
     expect(await outboxStatus("account.joined")).toEqual(["pending"]);
     spy.mockRestore();

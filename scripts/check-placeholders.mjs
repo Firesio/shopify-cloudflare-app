@@ -193,10 +193,10 @@ export function validateLaunchContract(files) {
   }
   // The shop coordinator is a SQLite-backed Durable Object: without its migration the class cannot be created.
   if (!(production.migrations ?? []).some((migration) => (migration.new_sqlite_classes ?? []).includes("ShopCoordinator"))) issues.push("production migrations must create the ShopCoordinator class (new_sqlite_classes)");
-  // Named-env triggers are not inherited, and these two strings are decisions shared with the preset (`@firesio/app`, preset/worker/cron.ts; scripts/wrangler-bindings.test.mjs pins them):
-  // without the drain-only cron the outbox is sent once a day, without the daily one the snapshot never runs.
+  // Named-env triggers are not inherited, and these two strings are decisions shared with the preset (`@firesio/app`, preset/worker/cron.ts):
+  // portal events drain immediately via waitUntil, while the hourly cron runs the fallback drain + token refresh + uninstall probe, and the daily cron runs snapshots & prune.
   const crons = production.triggers?.crons ?? [];
-  if (!crons.includes("* * * * *")) issues.push('production triggers.crons must include the outbox drain cron "* * * * *"');
+  if (!crons.includes("0 * * * *")) issues.push('production triggers.crons must include the hourly cron "0 * * * *"');
   if (!crons.includes("30 3 * * *")) issues.push('production triggers.crons must include the daily cron "30 3 * * *"');
 
   const clientId = tomlString(files.productionToml, "client_id");

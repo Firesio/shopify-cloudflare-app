@@ -78,7 +78,8 @@ describe("app/uninstalled, from the HTTP request to the D1 effect, through the r
     // The shop's own events, and the plan change the uninstall made (the shop was served a plan; now it is served none).
     expect([...(await outboxTypes(shop))].sort()).toEqual(["account.joined", "account.left", "subscription.changed"]);
     const outbox = await env.DB.prepare(`SELECT status, account_kind, event_id FROM portal_outbox WHERE type = 'account.left' AND account_id = ?1`).bind(shop).first();
-    expect(outbox).toMatchObject({ status: "pending", account_kind: "shopify_shop", event_id: "uninstall_wh-uninstall-1" });
+    expect(outbox).toMatchObject({ account_kind: "shopify_shop", event_id: "uninstall_wh-uninstall-1" });
+    expect(["pending", "sent"]).toContain(outbox?.["status"]);
     expect(await count(`SELECT COUNT(*) AS n FROM webhook_deliveries WHERE shop = ?1 AND status = 'processed'`, shop)).toBe(1);
   });
 

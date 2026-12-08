@@ -167,9 +167,9 @@
       "preview_urls": false,
       "observability": { "enabled": true, "head_sampling_rate": 1, "redact_query_string": true, "traces": { "enabled": true, "head_sampling_rate": 0.05 }, "issues": { "enabled": true } },
       "limits": { "cpu_ms": 10000 },
-      // Daily (the snapshot, the prune), hourly (the uninstall probe, the sweeps, the flows reconcile, the app's hourly work) and every
-      // minute (the outbox drain and the minute jobs): the preset's worker/cron.ts names each. A cron only TRIGGERS: each tick enqueues jobs, the work is theirs.
-      "triggers": { "crons": ["30 3 * * *", "0 * * * *", "* * * * *"] },
+      // Daily (the snapshot, the prune) and hourly (the uninstall probe, token refresh, the sweeps, the flows reconcile, the fallback outbox drain).
+      // Portal events drain immediately via waitUntil; add "* * * * *" only when the app declares minute jobs (`every: "minute"`).
+      "triggers": { "crons": ["30 3 * * *", "0 * * * *"] },
       "queues": {
         "producers": [
           { "binding": "WEBHOOK_QUEUE", "queue": "my-app-webhooks-prod" },

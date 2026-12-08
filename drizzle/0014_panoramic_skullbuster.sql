@@ -1,0 +1,1 @@
+CREATE INDEX `notify_deliveries_status_updated_idx` ON `notify_deliveries` (`status`,`updated_at`);
