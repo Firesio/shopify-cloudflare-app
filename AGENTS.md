@@ -13,7 +13,7 @@ Derived apps replace the placeholders (`TODO:` values, the sample plans, the hom
 ## Commands
 
 - `npm run verify`: typecheck, lint (it also enforces the layers) and the whole test suite. Run it before claiming anything done and before any push to `main`.
-- `npm run skills:sync`: install/update the shared Firesio studio skills (`ux-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy` from `Firesio/skills`) globally for both Claude Code and Antigravity (zero copy in this repo).
+- `npm run skills:sync`: install/update the shared Firesio studio skills (`ux-audit`, `architecture-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy` from `Firesio/skills`) globally for both Claude Code and Antigravity (zero copy in this repo).
 - `npm run new-app -- <slug> "<Name>"`: rename a fresh copy everywhere and list the Cloudflare resources to create (creates nothing).
 - `npx vitest related --run <files>`; `npm run test:quick` for the inner loop.
 - `npm run db:generate`: after changing `app/db/schema.ts` or a library's schema (`drizzle.config.ts` lists the app's schema plus `firesioSchemaPaths()` from `@firesio/app/preset/schema`). Check the SQL by hand: the app owns its migrations, a derived app holds rows, and a release applies migrations BEFORE its code is live while D1 does not roll back: **expand only**, a removal is a later `*_contract.sql` file (`.agents/rules/data.md`, `tools/architecture/migration-guard.test.ts`). The generator asks "created or renamed?" and needs a terminal.
@@ -104,6 +104,7 @@ Tests never call real external services (outbound network is blocked in `vitest.
 | Embedded admin pages (Polaris 2) | `shopify-and-ui`, `polaris-app-home`, `polaris-dashboard`, `merchant-speed` | `add-admin-page`, `audit-admin-page`, `shopify-polaris-2` | `docs/polaris-admin-guide.md`, `docs/merchant-speed.md` |
 | Extensions & App Proxy | `shopify-and-ui` | `shopify-extensions-and-app-proxy` | `docs/shopify-api-invariants.md` |
 | Webhooks & Shopify API invariants | `shopify-and-ui` | `add-webhook-topic`, `shopify-findings` | `docs/webhooks.md`, `docs/shopify-api-invariants.md` |
-| Live end-to-end UX / IA / visual audit | | `ux-audit` (`Firesio/skills`) | |
+| Live end-to-end UX / IA / visual audit | | `ux-audit` (`Firesio/skills`; auto-escalates structural/platform root causes to `architecture-audit`) | |
+| System, platform-native & durability architecture audit | | `architecture-audit` (`Firesio/skills`) | |
 | Public pages / SCSS | `styling` | | |
 | Adopting the template; upgrading | | | `docs/ADOPTING_THE_TEMPLATE.md`, `docs/UPGRADING.md`, `CHANGELOG.md`, `template-files.json` |

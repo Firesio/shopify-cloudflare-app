@@ -1,7 +1,7 @@
 # Documentation
 
 Reference material for people and agents. **Nothing here is loaded automatically** by Antigravity or Claude Code: search with `rg`, open the section you need.
-What an agent must always follow is in `AGENTS.md` (included by `CLAUDE.md`); per-area rules are in `.agents/rules/` (symlinked in `.claude/rules/`); repo recipes are in `.agents/skills/` (symlinked in `.claude/skills/`); shared Firesio studio skills (`ux-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy`) install globally via `npm run skills:sync`.
+What an agent must always follow is in `AGENTS.md` (included by `CLAUDE.md`); per-area rules are in `.agents/rules/` (symlinked in `.claude/rules/`); repo recipes are in `.agents/skills/` (symlinked in `.claude/skills/`); shared Firesio studio skills (`ux-audit`, `architecture-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy`) install globally via `npm run skills:sync`.
 The design of the platform (events, commands, libraries, the portal) is `docs/architecture.md` in the Firesio platform repo (not carried by a derived app); each library's README is the manual for its feature.
 
 ## Starting and running an app

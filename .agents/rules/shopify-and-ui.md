@@ -25,7 +25,8 @@ Before any Shopify-touching code, invoke the matching Shopify docs/validation sk
 | Admin GraphQL queries and mutations | `shopify` / `shopify-admin` | |
 | CLI, `shopify.app.toml`, store auth | `shopify` / `shopify-use-shopify-cli` | |
 | Metafields / metaobjects | `shopify` / `shopify-custom-data` | |
-| Functions (discounts, validation) | `shopify` / `shopify-functions` | |
+| Functions (discounts, validation) | `shopify` / `shopify-functions` | `architecture-audit` |
+| Storefront / platform architecture review | `shopify` / `shopify-dev` | `architecture-audit` |
 | Analytics numbers | `shopify` / `shopify-shopifyql` | |
 | App Store submission readiness | `shopify` / `shopify-app-store-review` | `shopify-extensions-and-app-proxy` |
 | Anything else Shopify, or unsure | `shopify` / `shopify-dev` | |

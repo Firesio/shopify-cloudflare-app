@@ -28,7 +28,7 @@ gh repo create my-new-app --template Firesio/shopify-cloudflare-app --private --
 cd my-new-app
 export NPM_TOKEN=...            # a read-only (read:packages) token for the @firesio packages (`@firesio/app`, `@firesio/portal-contract`); .npmrc only references it
 npm install
-npm run skills:sync             # once per machine: installs Firesio/skills (ux-audit, shopify-polaris-2, shopify-extensions-and-app-proxy) globally for Claude Code + Antigravity
+npm run skills:sync             # once per machine: installs Firesio/skills (ux-audit, architecture-audit, shopify-polaris-2, shopify-extensions-and-app-proxy) globally for Claude Code + Antigravity
 npm run new-app -- repair-service-ops "Repair Service Ops"   # renames everything, lists the Cloudflare resources to create
 cp .dev.vars.example .dev.vars   # then fill it in
 npm run config:link:dev          # dev Shopify app (rewrites shopify.app.dev.toml: diff it)
@@ -195,5 +195,5 @@ Works identically in **Antigravity** and **Claude Code** (plus Cursor and Codex)
 - `AGENTS.md` is the single root contract (under Antigravity's 24 KB limit); `CLAUDE.md` is a 1-line `@AGENTS.md` include for Claude Code.
 - `.agents/rules/*.md` are the canonical per-area rules with dual frontmatter (`trigger: model_decision` + `description:` for Antigravity, `paths:` for Claude Code), symlinked in `.claude/rules/*.md`.
 - `.agents/skills/*/SKILL.md` are the repo's local recipe skills (`add-admin-page`, `add-db-table`, `add-webhook-topic`, `audit-admin-page`, `shopify-findings`), symlinked in `.claude/skills/*`.
-- Shared Firesio studio skills (`ux-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy` from `Firesio/skills`) are never copied into app repos — run `npm run skills:sync` once per machine to install/update them globally for both Claude Code and Antigravity.
+- Shared Firesio studio skills (`ux-audit`, `architecture-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy` from `Firesio/skills`) are never copied into app repos — run `npm run skills:sync` once per machine to install/update them globally for both Claude Code and Antigravity.
 - `docs/` is reference (never auto-loaded). `scripts/agent-docs.test.mjs` enforces the zero-duplication contract. Changing the template: edit `CHANGELOG.md` and `template-files.json` (a tracked file must be classified as the template's or the app's), and say in the entry what a derived app does besides the merge.
