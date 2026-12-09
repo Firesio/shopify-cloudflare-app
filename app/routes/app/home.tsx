@@ -9,18 +9,23 @@ import { MEMBERS } from "~/core/members";
 import { PLANS } from "~/core/plans";
 import { firesio } from "~/firesio.server";
 import { homeLabelsOf } from "~/i18n/labels";
+import { translatorFor } from "~/i18n/request.server";
 
 // `firesio.loader(permission, handler)`: the member is read and the permission checked (403 otherwise) before the handler runs.
 export const loader = firesio.loader("app:view", async (args) => {
   const { shop, member, services, request } = args;
-  const effective = await services.billing.effectivePlan(shop);
+  const locale = localeIn(services.i18n)(request, member.locale ?? null);
+  // Effective plan, lazy locale translator, onboarding checklist (`firesio.setup.view`), and team news (`firesio.news.view`) are independent: run all in one wave.
+  const [effective, translator, setup, news] = await Promise.all([
+    services.billing.effectivePlan(shop),
+    translatorFor(services.i18n, locale),
+    firesio.setup.view(args),
+    firesio.news.view(args),
+  ]);
   const handle = effective.ok ? effective.effective.planHandle : "free";
   // `PLANS.plans` is the plan table of the app's catalogue (`core/plans.ts`); a plan that declares no name shows its handle.
   const plan = Object.entries(PLANS.plans).find(([key]) => key === handle)?.[1];
-  const labels = homeLabelsOf(services.i18n.translator(localeIn(services.i18n)(request, member.locale ?? null)), { shop, plan: plan?.name ?? handle, permissions: [...grantsOf(member, MEMBERS)] });
-  // The onboarding card (`firesio.setup.view`) and the team's news (`firesio.news.view`: the person's unread items, ONE query); each null while the app
-  // does not declare it. Read side by side: neither waits for the other.
-  const [setup, news] = await Promise.all([firesio.setup.view(args), firesio.news.view(args)]);
+  const labels = homeLabelsOf(translator, { shop, plan: plan?.name ?? handle, permissions: [...grantsOf(member, MEMBERS)] });
   return { labels, setup, news };
 });
 

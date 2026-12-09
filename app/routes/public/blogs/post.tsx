@@ -4,12 +4,13 @@ import { Link, useLoaderData } from "react-router";
 import { identity } from "~/core/identity";
 import { firesio } from "~/firesio.server";
 import { blogLabelsOf } from "~/i18n/labels";
+import { translatorFor } from "~/i18n/request.server";
 
 /** `/blogs/:slug`: one post. A moved address answers 301, an unknown one 404, one taken down 410 (`firesio.cms.page` throws them). */
 export const loader = async (args: LoaderFunctionArgs) => {
   const { i18n } = firesio.services();
-  const labels = blogLabelsOf(i18n.translator(firesio.addressLanguage(args.request)), { app: identity.name });
-  return { page: await firesio.cms.page(args), labels };
+  const [page, translator] = await Promise.all([firesio.cms.page(args), translatorFor(i18n, firesio.addressLanguage(args.request))]);
+  return { page, labels: blogLabelsOf(translator, { app: identity.name }) };
 };
 
 export const headers: HeadersFunction = () => firesio.cms.headers;

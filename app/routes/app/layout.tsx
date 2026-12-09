@@ -16,6 +16,7 @@ import { POLARIS_URL } from "~/core/polaris";
 import { PWA } from "~/core/features";
 import { firesio } from "~/firesio.server";
 import { navLabelsOf } from "~/i18n/labels";
+import { translatorFor } from "~/i18n/request.server";
 
 /**
  * One middleware guards all of /app: Shopify proves who is asking (`authenticate.admin`), the members library decides whether that
@@ -38,15 +39,16 @@ export const middleware: MiddlewareFunction[] = [
  */
 export async function loader({ context, request }: LoaderFunctionArgs) {
   const { member, services, shop, surface } = firesio.maybeFrom(context);
-  // The menu's words, in the language of the request (the member's remembered language, `?locale=`, `Accept-Language`): a translator over the app's own words,
-  // no read of any shop's layers (the menu is not something a merchant rewords), so nothing waits on the database here.
-  const nav = navLabelsOf(services.i18n.translator(localeIn(services.i18n)(request, member?.locale ?? null)));
+  const locale = localeIn(services.i18n)(request, member?.locale ?? null);
+  const isPhone = PWA && surface === "pwa";
+  // The menu's words and shell labels, in the request's language: loaded lazily per language on demand, side by side with zero database reads on web admin / POS.
+  const [translator, shellLabels] = await Promise.all([
+    translatorFor(services.i18n, locale),
+    firesio.shellLabels(isPhone ? { request, context } : { request }),
+  ]);
+  const nav = navLabelsOf(translator);
   // On a paired staff phone (`surface === "pwa"`, only while `PWA` is on) the frame draws the phone's shell instead; `platform` lets an iPhone's bars be glass from the first paint.
-  const phone = PWA && surface === "pwa" ? { shop, platform: platformOf(request.headers.get("user-agent") ?? "", 0), items: [...phoneItems(nav)] } : null;
-  // `surface` is where this request is drawn (the web admin, or the Shopify POS webview): `AdminFrame` draws the POS bar for `pos`.
-  // The words of the surfaces with no loader of their own (the boundaries, the loading bar, the POS bar, the phone's chrome) in the same language. Only the phone needs the shop's
-  // wording (`context`: a shop read); the web admin and POS use the in-memory translator, so this adds no I/O.
-  const shellLabels = await firesio.shellLabels(phone === null ? { request } : { request, context });
+  const phone = isPhone ? { shop, platform: platformOf(request.headers.get("user-agent") ?? "", 0), items: [...phoneItems(nav)] } : null;
   return { apiKey: services.env.SHOPIFY_API_KEY, permissions: member === null ? [] : [...grantsOf(member, MEMBERS)], surface, phone, nav, shellLabels };
 }
 

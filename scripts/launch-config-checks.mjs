@@ -1,6 +1,6 @@
 // Checks of the launch contract that read wrangler.jsonc and the two shopify.app*.toml files. Split out of
 // check-placeholders.mjs (which wires them in and runs them before a deploy); each one returns a list of issues, empty when fine.
-import { tomlSectionBool, tomlWebhookSubscriptions } from "./toml-lite.mjs";
+import { tomlSectionBool, tomlString, tomlWebhookSubscriptions } from "./toml-lite.mjs";
 import { configForEnv } from "./wrangler-config.mjs";
 
 /** Anything that looks like "fill this in". */
@@ -73,10 +73,27 @@ export function productionRouteIssues(production) {
   return issues;
 }
 
-/** A subscription as one comparable string: `topic:app/uninstalled -> /webhooks/...`, one per topic. */
+function parsedUrl(value) {
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+}
+
+/** Pathname of a webhook URI (either relative `/webhooks/...` or absolute `https://host/webhooks/...`). */
+function webhookPathOf(uri) {
+  if (uri.startsWith("/")) return uri;
+  return parsedUrl(uri)?.pathname ?? uri;
+}
+
+/** A subscription as one comparable string: `topic -> /webhooks/...`, one per topic (normalized to pathname so absolute prod URIs match relative dev URIs). */
 function subscriptionLines(toml) {
   return tomlWebhookSubscriptions(toml)
-    .flatMap(({ topics, complianceTopics, uri }) => [...topics.map((topic) => `${topic} -> ${uri}`), ...complianceTopics.map((topic) => `compliance ${topic} -> ${uri}`)])
+    .flatMap(({ topics, complianceTopics, uri }) => {
+      const path = webhookPathOf(uri);
+      return [...topics.map((topic) => `${topic} -> ${path}`), ...complianceTopics.map((topic) => `compliance ${topic} -> ${path}`)];
+    })
     .sort();
 }
 
@@ -84,17 +101,32 @@ const REQUIRED_TOPICS = ["app/uninstalled -> /webhooks/app/uninstalled", "compli
 
 /**
  * `shopify app config link` rewrites the file it links and DROPS the webhook subscriptions (and `[build]` settings) it does not
- * know: seen in testing, silently, with a green deploy. Both tomls must subscribe the same topics at the same URIs, every URI is
- * ours (`/webhooks/...`, one receiver), the three compliance topics and `app/uninstalled` are always there, and the build flags
- * the dev loop and the deploy rely on survive.
+ * know: seen in testing, silently, with a green deploy. Both tomls must subscribe the same topics at the same `/webhooks/...` paths,
+ * every URI is ours (when `application_url` has a path like `/app`, webhook URIs MUST be absolute `https://` URLs matching its origin
+ * because Shopify CLI concatenates relative paths onto `application_url`), the three compliance topics and `app/uninstalled` are always
+ * there, and the build flags the dev loop and the deploy rely on survive.
  */
 export function webhookSubscriptionIssues(productionToml, developmentToml) {
   const issues = [];
   const files = [["shopify.app.toml", productionToml], ["shopify.app.dev.toml", developmentToml]];
   for (const [name, toml] of files) {
+    const appUrl = tomlString(toml, "application_url");
+    const appParsed = appUrl ? parsedUrl(appUrl) : null;
+    const appHasPath = appParsed !== null && appParsed.pathname !== "/";
     const subscriptions = tomlWebhookSubscriptions(toml);
     for (const { uri } of subscriptions) {
-      if (!uri.startsWith("/webhooks/")) issues.push(`${name}: webhook subscription uri "${uri}" must start with /webhooks/`);
+      if (uri.startsWith("/")) {
+        if (!uri.startsWith("/webhooks/")) issues.push(`${name}: webhook subscription uri "${uri}" must start with /webhooks/`);
+        else if (appHasPath) issues.push(`${name}: webhook subscription uri "${uri}" must be an absolute https:// URL when application_url has a path ("${appParsed.pathname}")`);
+      } else {
+        const uriParsed = parsedUrl(uri);
+        if (!uriParsed || uriParsed.protocol !== "https:") {
+          issues.push(`${name}: webhook subscription uri "${uri}" must start with /webhooks/ or be an https:// URL`);
+        } else {
+          if (!uriParsed.pathname.startsWith("/webhooks/")) issues.push(`${name}: webhook subscription uri "${uri}" must start with /webhooks/`);
+          if (appParsed && uriParsed.origin !== appParsed.origin) issues.push(`${name}: webhook subscription uri "${uri}" drifts from application_url origin (${appParsed.origin})`);
+        }
+      }
     }
     const lines = subscriptionLines(toml);
     for (const required of REQUIRED_TOPICS) {

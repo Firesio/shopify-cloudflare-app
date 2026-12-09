@@ -3,7 +3,6 @@ import type { AppServices } from "~/core/app-services";
 import { asNode, Unsubscribe } from "@firesio/app/email";
 import { Body, Container, Head, Hr, Html, Img, Preview, Text } from "@react-email/components";
 import { identity } from "~/core/identity";
-import { I18N } from "~/i18n";
 
 /**
  * The app's frame around EVERY mail it sends, the package's own (a support reply, an invitation, the seats notice) included: the logo, the body,
@@ -15,7 +14,7 @@ import { I18N } from "~/i18n";
  */
 export const layout: Layout<AppServices> = {
   component(props) {
-    const { t } = I18N.translator(props.locale);
+    const { t } = props.words;
     return (
       <Html lang={props.locale}>
         <Head />

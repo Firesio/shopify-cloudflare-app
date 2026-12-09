@@ -31,6 +31,14 @@ function isHttpsUrl(value) {
   }
 }
 
+function originOf(value) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Every placeholder string inside `value`, as `path → value` pairs.
  *
@@ -158,7 +166,7 @@ export function validateLaunchContract(files) {
 
   const vars = production.vars ?? {};
   for (const key of ["SHOPIFY_API_KEY", "SHOPIFY_APP_URL", "PARTNER_APP_ID", "PARTNER_ORG_ID", "EVENT_HASH_KEY_ID"]) {
-    if (!vars[key] || PLACEHOLDER.test(vars[key]) || vars[key] === "https://example.com") {
+    if (!vars[key] || PLACEHOLDER.test(vars[key]) || originOf(vars[key]) === "https://example.com") {
       issues.push(`${key} is missing or placeholder`);
     }
   }
@@ -201,15 +209,16 @@ export function validateLaunchContract(files) {
 
   const clientId = tomlString(files.productionToml, "client_id");
   const appUrl = tomlString(files.productionToml, "application_url");
+  const appOrigin = appUrl ? originOf(appUrl) : null;
   const redirects = tomlStrings(files.productionToml, "redirect_urls");
   if (!clientId || PLACEHOLDER.test(clientId)) issues.push("shopify.app.toml client_id is missing or placeholder");
-  if (!appUrl || PLACEHOLDER.test(appUrl) || appUrl === "https://example.com") issues.push("shopify.app.toml application_url is placeholder");
-  if (redirects.length !== 1 || redirects[0] !== `${appUrl}/auth/callback`) issues.push("shopify.app.toml redirect_urls drift from application_url");
+  if (!appUrl || PLACEHOLDER.test(appUrl) || appOrigin === "https://example.com") issues.push("shopify.app.toml application_url is placeholder");
+  if (appOrigin !== null && (redirects.length !== 1 || redirects[0] !== `${appOrigin}/auth/callback`)) issues.push("shopify.app.toml redirect_urls drift from application_url");
   // App Store 3.1.1: the app is served over TLS. A plain-http production URL
   // would put session tokens and merchant data on the wire in clear text.
   if (vars.SHOPIFY_APP_URL && !isHttpsUrl(vars.SHOPIFY_APP_URL)) issues.push("SHOPIFY_APP_URL must be an https:// URL");
   if (appUrl && !isHttpsUrl(appUrl)) issues.push("shopify.app.toml application_url must be an https:// URL");
-  if (vars.SHOPIFY_APP_URL && appUrl && vars.SHOPIFY_APP_URL !== appUrl) issues.push("SHOPIFY_APP_URL drifts from shopify.app.toml application_url");
+  if (vars.SHOPIFY_APP_URL && appOrigin !== null && vars.SHOPIFY_APP_URL.replace(/\/+$/, "") !== appOrigin) issues.push("SHOPIFY_APP_URL drifts from shopify.app.toml application_url");
   if (vars.SHOPIFY_API_KEY && clientId && vars.SHOPIFY_API_KEY !== clientId) issues.push("SHOPIFY_API_KEY drifts from shopify.app.toml client_id");
 
   issues.push(...scopeIssues(files, production));

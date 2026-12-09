@@ -2,6 +2,8 @@
 
 client_id = ""
 name = "My App (Dev)"
+# `shopify app dev` overwrites `application_url` with the root tunnel origin (`automatically_update_urls_on_dev = true`),
+# so relative `/webhooks/...` URIs below resolve against the tunnel root.
 application_url = "https://example.com"
 embedded = true
 

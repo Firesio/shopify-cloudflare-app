@@ -6,6 +6,7 @@ import { identity } from "~/core/identity";
 import { supportMailDomain } from "@firesio/app/support";
 import { firesio } from "~/firesio.server";
 import { publicNavLabelsOf } from "~/i18n/labels";
+import { translatorFor } from "~/i18n/request.server";
 // The public stylesheet is loaded HERE, by this layout's links(), so it ships only while a public route is matched. It must
 // never reach the embedded admin, whose Polaris web components bring their own styling.
 import publicStyles from "~/styles/public/public.scss?url";
@@ -17,11 +18,12 @@ export const links: LinksFunction = () => [{ rel: "stylesheet", href: publicStyl
  * a folder that is no language is a 404: `firesio.publicLanguage`), how a visitor installs the app (the listing when `SHOPIFY_APP_HANDLE` is set, the
  * shop-domain form when it is not), and the one contact address, derived from this app's own domain so shared code never names an app.
  */
-export const loader = (args: LoaderFunctionArgs) => {
+export const loader = async (args: LoaderFunctionArgs) => {
   const page = firesio.publicLanguage(args);
   const { env, i18n } = firesio.services();
   const domain = supportMailDomain(env.SHOPIFY_APP_URL, env.MAIL_DOMAIN);
-  const value = { ...page, labels: publicNavLabelsOf(i18n.translator(page.language)), install: installTarget(env.SHOPIFY_APP_HANDLE), supportEmail: domain === null ? identity.contacts.supportEmail : `support@${domain}` };
+  const translator = await translatorFor(i18n, page.language);
+  const value = { ...page, labels: publicNavLabelsOf(translator), install: installTarget(env.SHOPIFY_APP_HANDLE), supportEmail: domain === null ? identity.contacts.supportEmail : `support@${domain}` };
   return data(value, { headers: firesio.publicLanguageHeaders(page) });
 };
 

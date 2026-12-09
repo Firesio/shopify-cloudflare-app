@@ -218,7 +218,7 @@
         // The production client_id, from shopify.app.toml.
         "SHOPIFY_API_KEY": "",
         "SCOPES": "",
-        // Must match application_url in shopify.app.toml.
+        // Root origin only — must match the origin of application_url in shopify.app.toml (application_url points at /app).
         "SHOPIFY_APP_URL": "https://example.com",
         "SHOPIFY_APP_HANDLE": "",
         "MAIL_DOMAIN": "",

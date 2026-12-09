@@ -1,5 +1,7 @@
 import { localeIn } from "@firesio/app";
-import { I18N } from "./index";
+import { I18N, translatorFor } from "./index";
+
+export { translatorFor };
 
 /**
  * The language of a request among the app's own (`?locale=`, the cookie, `Accept-Language`, by CLDR and script), and the translator for it. A `.server` module on purpose: React
@@ -16,5 +18,5 @@ export function requestLanguage(request: Request): { readonly locale: string; re
 
 /** The app's words in the request's language, for a page no shop is behind (the unsubscribe page): no member, no layer. */
 export function requestTranslator(request: Request) {
-  return I18N.translator(localeOf(request));
+  return translatorFor(I18N, localeOf(request));
 }

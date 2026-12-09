@@ -1,7 +1,9 @@
+import { catalogueFromFiles } from "@firesio/app/i18n/core";
 import { describeI18nTargets } from "@firesio/app/i18n/testing";
 import { describe, expect, it } from "vitest";
-import { CATALOGUE } from "./index";
 import { WORDS } from "./words";
+
+const CATALOGUE = catalogueFromFiles(import.meta.glob("./locales/*/*.json", { eager: true }));
 
 /**
  * The words declaration (`words.ts`) held to the catalogue, and the files built for each extension target. The template has no `extensions/*` with `locales/`,

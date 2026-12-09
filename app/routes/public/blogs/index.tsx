@@ -4,12 +4,13 @@ import { useLoaderData } from "react-router";
 import { identity } from "~/core/identity";
 import { firesio } from "~/firesio.server";
 import { blogLabelsOf } from "~/i18n/labels";
+import { translatorFor } from "~/i18n/request.server";
 
 /** `/blogs`: the published posts, newest first (`?cursor=` for older ones), rendered on the server for search engines. */
 export const loader = async (args: LoaderFunctionArgs) => {
   const { i18n } = firesio.services();
-  const labels = blogLabelsOf(i18n.translator(firesio.addressLanguage(args.request)), { app: identity.name });
-  return { list: await firesio.cms.list(args, "blogs"), labels };
+  const [list, translator] = await Promise.all([firesio.cms.list(args, "blogs"), translatorFor(i18n, firesio.addressLanguage(args.request))]);
+  return { list, labels: blogLabelsOf(translator, { app: identity.name }) };
 };
 
 export const headers: HeadersFunction = () => firesio.cms.headers;

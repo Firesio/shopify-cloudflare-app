@@ -5,16 +5,18 @@ import { API_VERSION_FILE, apiVersionOf, launchWarnings, stripJsonComments, vali
 import { buildFlagIssues, queueNameIssues, webhookSubscriptionIssues } from "./launch-config-checks.mjs";
 
 /** The subscriptions both tomls carry: the uninstall topic and the three compliance topics, each at its own URI. */
-const SUBSCRIPTIONS = `
+const subscriptionsWith = (prefix = "") => `
   [[webhooks.subscriptions]]
   topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
+  uri = "${prefix}/webhooks/app/uninstalled"
 
   [[webhooks.subscriptions]]
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
-  uri = "/webhooks/compliance"
+  uri = "${prefix}/webhooks/compliance"
 
 `;
+
+const SUBSCRIPTIONS = subscriptionsWith();
 
 /** The queues of one environment as the template declares them: the producers and the consumers of the four roles (`QUEUE_ROLES`), named `<slug>-<role>[-dlq][-prod]`. */
 function queuesOf(slug, suffix, portalQueue) {
@@ -67,7 +69,7 @@ function validFiles() {
   const development = { ...structuredClone(production), queues: queuesOf("useful-app", "", "portal-events") };
   return {
     wrangler: { ...development, env: { production } },
-    productionToml: `client_id = "client-key"\napplication_url = "https://app.example.org"\n[build]\nautomatically_update_urls_on_dev = false\ninclude_config_on_deploy = true\n[webhooks]\napi_version = "2026-10"\n${SUBSCRIPTIONS}[access_scopes]\nscopes = ""\n[auth]\nredirect_urls = [ "https://app.example.org/auth/callback" ]`,
+    productionToml: `client_id = "client-key"\napplication_url = "https://app.example.org/app"\n[build]\nautomatically_update_urls_on_dev = false\ninclude_config_on_deploy = true\n[webhooks]\napi_version = "2026-10"\n${subscriptionsWith("https://app.example.org")}[access_scopes]\nscopes = ""\n[auth]\nredirect_urls = [ "https://app.example.org/auth/callback" ]`,
     developmentToml: `client_id = "dev-key"\napplication_url = "https://dev.example.org"\n[webhooks]\napi_version = "2026-10"\n${SUBSCRIPTIONS}[access_scopes]\nscopes = ""\n[auth]\nredirect_urls = [ "https://dev.example.org/auth/callback" ]\n[build]\ninclude_config_on_deploy = true\nautomatically_update_urls_on_dev = true`,
     apiVersionSource: 'export const ADMIN_API_VERSION = "2026-10";',
     legal: 'export const x = "Our policy";',
@@ -304,8 +306,31 @@ test("both tomls subscribe the same webhook topics at the same /webhooks/ URIs",
   assert.match(validateLaunchContract(moved).join("\n"), /shopify\.app\.dev\.toml lacks the webhook subscription compliance customers\/redact -> \/webhooks\/compliance/);
 
   const foreign = validFiles();
-  foreign.productionToml = foreign.productionToml.replace("/webhooks/app/uninstalled", "/api/uninstalled");
-  assert.match(validateLaunchContract(foreign).join("\n"), /uri "\/api\/uninstalled" must start with \/webhooks\//);
+  foreign.productionToml = foreign.productionToml.replace("https://app.example.org/webhooks/app/uninstalled", "https://app.example.org/api/uninstalled");
+  assert.match(validateLaunchContract(foreign).join("\n"), /uri "https:\/\/app\.example\.org\/api\/uninstalled" must start with \/webhooks\//);
+
+  // When application_url points at /app, relative webhook URIs would resolve to /app/webhooks/... in Shopify CLI.
+  const relativeWithAppPath = validFiles();
+  relativeWithAppPath.productionToml = relativeWithAppPath.productionToml.replace("https://app.example.org/webhooks/app/uninstalled", "/webhooks/app/uninstalled");
+  assert.match(validateLaunchContract(relativeWithAppPath).join("\n"), /must be an absolute https:\/\/ URL when application_url has a path \("\/app"\)/);
+
+  const wrongOrigin = validFiles();
+  wrongOrigin.productionToml = wrongOrigin.productionToml.replace("https://app.example.org/webhooks/app/uninstalled", "https://other.example.org/webhooks/app/uninstalled");
+  assert.match(validateLaunchContract(wrongOrigin).join("\n"), /drifts from application_url origin \(https:\/\/app\.example\.org\)/);
+
+  // Placeholder detection still rejects https://example.com/app, and SHOPIFY_APP_URL must stay at root origin.
+  const placeholderApp = validFiles();
+  placeholderApp.productionToml = placeholderApp.productionToml.replace("https://app.example.org/app", "https://example.com/app");
+  assert.ok(validateLaunchContract(placeholderApp).includes("shopify.app.toml application_url is placeholder"));
+
+  const pathInEnvUrl = validFiles();
+  pathInEnvUrl.wrangler.env.production.vars.SHOPIFY_APP_URL = "https://app.example.org/app";
+  assert.ok(validateLaunchContract(pathInEnvUrl).includes("SHOPIFY_APP_URL drifts from shopify.app.toml application_url"));
+
+  // Legacy root application_url with relative webhook URIs remains valid.
+  const rootUrl = validFiles();
+  rootUrl.productionToml = rootUrl.productionToml.replace("https://app.example.org/app", "https://app.example.org").replaceAll("https://app.example.org/webhooks/", "/webhooks/");
+  assert.deepEqual(validateLaunchContract(rootUrl), []);
 });
 
 test("both tomls keep their [build] flags: dev follows the tunnel, production does not, both deploy their config", () => {

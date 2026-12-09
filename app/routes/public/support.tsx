@@ -4,6 +4,7 @@ import { languageMetaOf } from "@firesio/app/platforms/shopify/ui/language";
 import type { MetaFunction, MiddlewareFunction } from "react-router";
 import { identity } from "~/core/identity";
 import { firesio } from "~/firesio.server";
+import { translatorFor } from "~/i18n/request.server";
 
 /**
  * The public contact form is the library's route module: its `loader` and `action` (the honeypot, the field checks, the rate limit,
@@ -14,11 +15,12 @@ import { firesio } from "~/firesio.server";
 export { action, loader } from "@firesio/app/platforms/shopify/ui/support/contact";
 
 export const middleware: MiddlewareFunction[] = [
-  ({ context, request }, next) => {
+  async ({ context, request }, next) => {
     const { contact, i18n, supportTurnstileSiteKey } = firesio.services();
     // The form's words are the catalogue's (`firesio:contact.*`, English, Spanish and German from the package; the app's `firesio.json` swaps any), in the language of the address.
     // The widget's site key is the preset's (`support.turnstile`, default the two vars).
-    context.set(contactContext, { service: contact, labels: contactLabelsOf(i18n.translator(firesio.addressLanguage(request))), turnstileSiteKey: supportTurnstileSiteKey });
+    const translator = await translatorFor(i18n, firesio.addressLanguage(request));
+    context.set(contactContext, { service: contact, labels: contactLabelsOf(translator), turnstileSiteKey: supportTurnstileSiteKey });
     return next();
   },
 ];

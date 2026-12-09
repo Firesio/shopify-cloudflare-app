@@ -11,12 +11,15 @@ import { firesio } from "~/firesio.server";
  * layout of every consent mail shows it (`app/notifications/layout.tsx`). A consent mail needs a sender that accepts consent: Cloudflare Email carries
  * transactional mail only, so until the app declares such a sender and a list, nothing links here.
  */
-const wordsOf = (request: Request) => {
-  const { t } = requestTranslator(request);
+const wordsOf = async (request: Request) => {
+  const { t } = await requestTranslator(request);
   return { title: t("unsubscribe.title"), intro: t("unsubscribe.intro"), confirm: t("unsubscribe.confirm"), done: t("unsubscribe.done"), invalid: t("unsubscribe.invalid") };
 };
 
-export const loader = async ({ request }: Pick<LoaderFunctionArgs, "request">) => ({ page: await firesio.unsubscribe.loader(request), words: wordsOf(request) });
+export const loader = async ({ request }: Pick<LoaderFunctionArgs, "request">) => {
+  const [page, words] = await Promise.all([firesio.unsubscribe.loader(request), wordsOf(request)]);
+  return { page, words };
+};
 
 export const action = async ({ request }: Pick<ActionFunctionArgs, "request">) => {
   const answer = await firesio.unsubscribe.action(request);

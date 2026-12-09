@@ -9,7 +9,10 @@
 
 client_id = ""
 name = "My App"
-application_url = "https://example.com"
+# Point straight at `/app` so Shopify Admin opens the embedded app with zero 302 hop from `/`.
+# Because Shopify CLI concatenates relative webhook/proxy URIs onto `application_url` (which would
+# produce `/app/webhooks/...`), keep production webhook `uri` values below as absolute `https://` URLs.
+application_url = "https://example.com/app"
 embedded = true
 
 [build]
@@ -29,12 +32,12 @@ api_version = "2026-10"
 
   [[webhooks.subscriptions]]
   topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
+  uri = "https://example.com/webhooks/app/uninstalled"
 
   # The merchant changed or cancelled the plan in Shopify's admin: the preset reads it again at once (Managed Pricing).
   [[webhooks.subscriptions]]
   topics = [ "app_subscriptions/update" ]
-  uri = "/webhooks/app_subscriptions/update"
+  uri = "https://example.com/webhooks/app_subscriptions/update"
 
   # MANDATORY for every app distributed through the Shopify App Store — all
   # three topics, whether or not the app stores personal data. Missing or
@@ -44,7 +47,7 @@ api_version = "2026-10"
   # https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance
   [[webhooks.subscriptions]]
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
-  uri = "/webhooks/compliance"
+  uri = "https://example.com/webhooks/compliance"
 
 [access_scopes]
 # https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
