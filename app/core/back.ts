@@ -3,7 +3,7 @@
  * its route tree, so this is the app's (`@firesio/app/ui/surface`: `AppSurface back={...}`). A page added under a section without
  * a line here goes back to the home page, which is always a valid place to land.
  */
-const SECTIONS: readonly string[] = ["/app/support", "/app/members"];
+const SECTIONS: readonly string[] = ["/app/support", "/app/members", "/app/settings"];
 
 export function backOf(pathname: string): string | null {
   const path = pathname.replace(/\/+$/, "");

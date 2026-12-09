@@ -82,5 +82,57 @@
     "more": "Entradas anteriores",
     "empty": "Todavía no hay entradas.",
     "back": "Todas las entradas"
+  },
+  "skeleton": {
+    "loading": "Cargando",
+    "home": {
+      "storeLabel": "Tienda",
+      "planLabel": "Plan",
+      "accessLabel": "Tu acceso"
+    },
+    "support": {
+      "newTicket": "Nuevo ticket de soporte",
+      "subject": "Asunto",
+      "category": "Categoría",
+      "status": "Estado",
+      "updated": "Actualizado",
+      "details": "Detalles",
+      "conversation": "Conversación",
+      "reply": "Responder",
+      "messageHeading": "Mensaje",
+      "emailHeading": "Notificaciones"
+    },
+    "plans": {
+      "yourPlan": "Tu plan",
+      "usage": "Uso",
+      "compare": "Comparar planes",
+      "refresh": "Actualizar",
+      "manage": "Cambiar de plan"
+    },
+    "members": {
+      "seats": "Puestos",
+      "invite": "Invitar miembro",
+      "member": "Miembro",
+      "role": "Rol",
+      "status": "Estado",
+      "lastSeen": "Última actividad",
+      "profile": "Perfil",
+      "access": "Acceso",
+      "permissions": "Permisos",
+      "details": "Detalles"
+    },
+    "settings": {
+      "history": "Ver historial",
+      "historyHeading": "Historial de ajustes",
+      "when": "Cuándo",
+      "setting": "Ajuste",
+      "change": "Cambio",
+      "by": "Por"
+    },
+    "phone": {
+      "install": "Instalar",
+      "link": "Vincular un teléfono",
+      "devices": "Teléfonos vinculados"
+    }
   }
 }

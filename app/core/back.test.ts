@@ -10,6 +10,7 @@ describe("backOf", () => {
     expect(backOf("/app/support/new")).toBe("/app/support");
     expect(backOf("/app/support/abc123")).toBe("/app/support");
     expect(backOf("/app/members/m1")).toBe("/app/members");
+    expect(backOf("/app/settings/history")).toBe("/app/settings");
   });
   it("goes home from a top-level page, including a section's own list", () => {
     expect(backOf("/app/plans")).toBe("/app");

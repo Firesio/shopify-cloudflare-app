@@ -31,7 +31,8 @@ the audit that produced these rules: `docs/merchant-speed.md`. Read it before ch
 ## Always
 
 - Put what a page can paint without behind a streamed region (return the promise from the loader, `<Suspense>` and `<Await>`) with a
-  same-shape fallback (`.claude/rules/polaris-app-home.md`, "Loading"): the template ships no helper for it.
+  static-first 1-to-1 fallback (`app/components/admin/Skeleton.tsx`, `.claude/rules/polaris-app-home.md`, "Loading").
+- Keep every sidebar route registered in `ADMIN_NAV_ITEMS` (`app/core/nav-skeleton.ts`) so `useRoutePrefetch` warms its JS modules on idle via `requestIdleCallback` (since `<s-app-nav>` lives in the Shopify Admin parent window) and `AdminOutlet` renders its exact 1-to-1 skeleton on Frame 1.
 - Combine independent D1 reads with `db.batch`; D1 is single-threaded, so `Promise.all` saves only network time.
 - Keep a streamed region under the 5 s `streamTimeout` (`app/entry.server.tsx`); a large shop must not turn it into a failure banner.
 - State the numbers when claiming a speed-up: queries per page before/after, rows read, bundle size.

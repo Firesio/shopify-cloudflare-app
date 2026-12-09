@@ -82,5 +82,57 @@
     "more": "Older posts",
     "empty": "No posts yet.",
     "back": "All posts"
+  },
+  "skeleton": {
+    "loading": "Loading",
+    "home": {
+      "storeLabel": "Store",
+      "planLabel": "Plan",
+      "accessLabel": "Your access"
+    },
+    "support": {
+      "newTicket": "New support ticket",
+      "subject": "Subject",
+      "category": "Category",
+      "status": "Status",
+      "updated": "Updated",
+      "details": "Details",
+      "conversation": "Conversation",
+      "reply": "Reply",
+      "messageHeading": "Message",
+      "emailHeading": "Notifications"
+    },
+    "plans": {
+      "yourPlan": "Your plan",
+      "usage": "Usage",
+      "compare": "Compare plans",
+      "refresh": "Refresh",
+      "manage": "Change plan"
+    },
+    "members": {
+      "seats": "Seats",
+      "invite": "Invite member",
+      "member": "Member",
+      "role": "Role",
+      "status": "Status",
+      "lastSeen": "Last seen",
+      "profile": "Profile",
+      "access": "Access",
+      "permissions": "Permissions",
+      "details": "Details"
+    },
+    "settings": {
+      "history": "View history",
+      "historyHeading": "Settings history",
+      "when": "When",
+      "setting": "Setting",
+      "change": "Change",
+      "by": "By"
+    },
+    "phone": {
+      "install": "Install",
+      "link": "Link a phone",
+      "devices": "Linked phones"
+    }
   }
 }

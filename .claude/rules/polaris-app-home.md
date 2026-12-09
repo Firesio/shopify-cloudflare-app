@@ -28,8 +28,8 @@ Polaris 2 (`polaris-2.js`), named in ONE place, `app/core/polaris.ts`, passed to
 | Back to the parent screen | `<s-link slot="breadcrumb-actions">` |
 | Main action that is not a save / other page actions | `<s-button slot="primary-action">` / `slot="secondary-actions"` |
 | **Saving edits to a record** | **The save bar**: `<form data-save-bar>` (add `data-discard-confirmation` when work is hard to recreate), or the Save Bar API |
-| Grouping and spacing between groups | `s-section`, a direct child of `s-page` |
-| Secondary column | `<s-box slot="aside">` on `s-page` |
+| Grouping and spacing between groups | `s-section` (`heading` or `accessibilityLabel` required, never nested), a direct child of `s-page` |
+| Secondary column | `<s-box slot={asideSlot}>` FIRST in DOM order on `s-page` (`asideSlot = useSurface() === "admin" ? "aside" : undefined`; never hardcode `slot="aside"`) |
 | Spacing inside a section | `s-stack` (`gap`) |
 | A control sharing a row with anything | `s-grid` (`gridTemplateColumns`), e.g. `1fr auto` for field + button |
 | Choosing products, variants, collections | Resource Picker, `shopify.resourcePicker(...)` |
@@ -49,14 +49,14 @@ Consequences that pages most often get wrong:
 
 One `<form>` per screen. Fields carry `name`, `label` and native constraints (`required`, `min`, `max`, `type`, `minLength`), which block a bad submit before any JavaScript. The server parses the submission with Zod and returns per-field reasons rendered on each field's `error`: that is the authoritative gate. `data-save-bar` has no disabled state for its save button; if a visibly disabled control is truly required, use `<s-button slot="primary-action" disabled>` or the programmatic bar.
 
-## Loading: static first
+## Loading: static-first exact 1-to-1 skeletons & instant sidebar warming
 
-The template ships no skeleton, spinner or streaming helper: the pages of `@firesio/app` (`ui/*`) await their loaders, and the home page (`app/routes/app/home.tsx`) awaits one billing read. What still holds for a page of the app's own:
-
-- **Static first.** `s-page`, headings, labels, buttons and links render at once from the route component; only a data-dependent value waits. A loader awaits authentication (`firesio.from(context)`) and what the page cannot paint without, nothing else (`.claude/rules/merchant-speed.md`).
-- **Streaming a slow region** is the app's own work, with React Router's own tools (return the promise from the loader, `<Suspense>` and `<Await>` in the component). Keep the region under `streamTimeout` (5 s, `app/entry.server.tsx`), give it an error state and a fallback of the same shape (same section, same number of cards or rows) so the page shifts by nothing.
-- **Owner decision (2026-11-10), against Shopify's published guidance** (which says Polaris has no skeleton and to use a labelled spinner): a pending value is a same-shape placeholder, not a spinner, for page and section content. Nothing here builds it: the first page that needs one writes it in `app/components/` from Polaris elements (presentational, one hidden `role="status"` announcement per region), without custom CSS. `<s-button loading>` for a submitting button and `shopify.loading` for a route transition stay as they are.
-- **A value we already have is not a placeholder.** Show the shop domain at once and let the name replace it.
+- **Static first, 1-to-1 parity.** `s-page`, headings, breadcrumbs, `PageActions` (disabled while loading), section headings & subheadings, KPI labels & dividers, filters/tabs, and `<s-table variant="auto">` column headers with exact `listSlot`s render FOR REAL immediately; ONLY data-dependent values pulse via `app/components/admin/Skeleton.tsx` (`SkeletonText`, `SkeletonLines`, `SkeletonBadge`, `SkeletonBlock`, `SkeletonStatus`) and `app/styles/admin/skeleton.css` (inlined by `app/routes/app/layout.tsx`, stops under `prefers-reduced-motion: reduce`). Never draw grey boxes standing in for static controls.
+- **Synchronous Frame 1 navigation skeletons.** `app/routes/app/layout.tsx` renders `<PageLoadingBar />` + `<AdminOutlet labels={skeleton} />`, which maps every `/app/...` route (`app/core/nav-skeleton.ts`) to its exact 1-to-1 skeleton (`app/components/admin/page-skeletons.tsx`) synchronously on Frame 1 — zero 1-frame stale flash, zero double skeleton. When adding an admin route, register it in `app/core/nav-skeleton.ts`, `app/components/admin/page-skeletons.tsx`, and `app/core/back.ts`.
+- **Idle sidebar warming.** `<s-app-nav>` lives in the Shopify Admin parent window (outside the iframe), so iframe hover listeners never fire for sidebar links. `useRoutePrefetch(sidebarPathsOf(permissions))` warms sidebar route modules via `requestIdleCallback` (strictly after hydration/first paint, respecting Save-Data/2g/3g via `prefetchPolicyOf`, and staying active without `window.__reactRouterManifest` in Vite dev mode) plus in-page links on hover/focus/press.
+- **Streaming a slow region.** Return the promise from the loader and wrap the slow subtree in `<Suspense>` + `<Await>` under `streamTimeout` (5 s, `app/entry.server.tsx`), with an error state and a static-first same-shape fallback using `Skeleton.tsx` primitives (ONE `SkeletonStatus` per pending region, aside FIRST in DOM order on web admin, zero CLS).
+- **A value we already have is not a placeholder.** Show known static text or shop domain at once and pulse only what is still loading.
+- **Enforced by `tools/architecture/polaris-guard.test.ts`**: named non-nested `<s-section>`, zero raw `<div>`/`<span>` or inline `style={{}}`, no hardcoded `slot="aside"`, `<s-table variant="auto">`, single primary CTA, and `name` on `<s-choice-list>`.
 
 ## Every create/update gets a toast and a loading state, now
 

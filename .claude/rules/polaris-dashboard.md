@@ -12,11 +12,9 @@ manageable collection. Look up every element used. The installed
 `@shopify/polaris-types` manifest remains authoritative when the docs and the package differ.
 
 Use `<s-page inlineSize="large">` for dashboards and keep each
-`<s-section>` as a direct child of the page. Put responsive columns in
+named `<s-section>` (`heading` or `accessibilityLabel`, never nested) as a direct child of the page. Put responsive columns in
 `<s-grid>` with an explicit `gridTemplateColumns`, and use `<s-stack>` for
-vertical or inline groups whose children size to their content. Cards are
-`<s-box border="base" borderRadius="base" padding="base">`; do not add CSS or
-inline spacing to imitate Polaris.
+vertical or inline groups whose children size to their content. For KPI metric rows, use flat divider-separated tiles (`<s-divider direction="block" />` inside a single `<s-section>` — never box-in-box bordered cards inside a section) and pulse ONLY metric numbers with `<SkeletonText>` while loading. Do not add CSS or inline spacing to imitate Polaris.
 
 Dashboard metrics must have a label from a label object, a locale-formatted value, and
 comparison context only when the comparison is meaningful. Money is formatted

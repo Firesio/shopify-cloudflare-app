@@ -1,20 +1,24 @@
+import { Fragment } from "react";
 import type { Permission } from "~/core/members";
+import { ADMIN_NAV_ITEMS } from "~/core/nav-skeleton";
 import type { NavLabels } from "~/i18n/labels";
 
 /**
- * The embedded app's navigation menu. A link the person cannot open is not offered; each page checks the permission itself,
- * so hiding is only courtesy. The permissions are the app's own (`app/core/members.ts`), so a typo here does not compile. The words are the catalogue's
- * (`navLabelsOf`, built by the layout's loader in the language of the request).
+ * The embedded app's navigation menu. Driven by `ADMIN_NAV_ITEMS` (`app/core/nav-skeleton.ts`) so the sidebar links and the
+ * idle module warmer (`useRoutePrefetch`) share one list. A link the person cannot open is not offered; each page still checks
+ * its own permission on the server.
  */
 export function AppNav({ permissions, labels }: { readonly permissions: readonly Permission[]; readonly labels: NavLabels }) {
-  const can = (permission: Permission) => permissions.includes(permission);
+  const can = (permission: Permission | undefined) => permission === undefined || permissions.includes(permission);
   return (
     <s-app-nav>
-      <s-link href="/app" rel="home">{labels.home}</s-link>
-      <s-link href="/app/support">{labels.support}</s-link>
-      {can("billing:manage") ? <s-link href="/app/plans">{labels.plan}</s-link> : null}
-      {can("members:manage") ? <s-link href="/app/members">{labels.team}</s-link> : null}
-      {can("app:manage") ? <s-link href="/app/settings">{labels.settings}</s-link> : null}
+      {ADMIN_NAV_ITEMS.filter((item) => can(item.permission)).map((item) => (
+        <Fragment key={item.href}>
+          <s-link href={item.href} {...(item.home ? { rel: "home" } : {})}>
+            {labels[item.labelKey]}
+          </s-link>
+        </Fragment>
+      ))}
     </s-app-nav>
   );
 }

@@ -69,3 +69,139 @@ export interface BlogLabels {
 export function blogLabelsOf({ t }: Words, values: { readonly app: string }): BlogLabels {
   return { heading: t("blog.heading"), description: t("blog.description", { app: values.app }), more: t("blog.more"), empty: t("blog.empty"), back: t("blog.back") };
 }
+
+export interface AdminSkeletonLabels {
+  readonly loading: string;
+  readonly nav: NavLabels;
+  readonly home: {
+    readonly storeHeading: string;
+    readonly storeLabel: string;
+    readonly planLabel: string;
+    readonly accessLabel: string;
+    readonly contactSupport: string;
+  };
+  readonly support: {
+    readonly newTicket: string;
+    readonly subject: string;
+    readonly category: string;
+    readonly status: string;
+    readonly updated: string;
+    readonly details: string;
+    readonly conversation: string;
+    readonly reply: string;
+    readonly messageHeading: string;
+    readonly emailHeading: string;
+  };
+  readonly plans: {
+    readonly yourPlan: string;
+    readonly usage: string;
+    readonly compare: string;
+    readonly refresh: string;
+    readonly manage: string;
+  };
+  readonly members: {
+    readonly seats: string;
+    readonly invite: string;
+    readonly member: string;
+    readonly role: string;
+    readonly status: string;
+    readonly lastSeen: string;
+    readonly profile: string;
+    readonly access: string;
+    readonly permissions: string;
+    readonly details: string;
+  };
+  readonly settings: {
+    readonly heading: string;
+    readonly intro: string;
+    readonly signatureLabel: string;
+    readonly weeklySummaryLabel: string;
+    readonly history: string;
+    readonly historyHeading: string;
+    readonly when: string;
+    readonly setting: string;
+    readonly change: string;
+    readonly by: string;
+  };
+  readonly phone: {
+    readonly install: string;
+    readonly link: string;
+    readonly devices: string;
+  };
+}
+
+function supportSkeletonLabels({ t }: Words): AdminSkeletonLabels["support"] {
+  return {
+    newTicket: t("skeleton.support.newTicket"),
+    subject: t("skeleton.support.subject"),
+    category: t("skeleton.support.category"),
+    status: t("skeleton.support.status"),
+    updated: t("skeleton.support.updated"),
+    details: t("skeleton.support.details"),
+    conversation: t("skeleton.support.conversation"),
+    reply: t("skeleton.support.reply"),
+    messageHeading: t("skeleton.support.messageHeading"),
+    emailHeading: t("skeleton.support.emailHeading"),
+  };
+}
+
+function membersSkeletonLabels({ t }: Words): AdminSkeletonLabels["members"] {
+  return {
+    seats: t("skeleton.members.seats"),
+    invite: t("skeleton.members.invite"),
+    member: t("skeleton.members.member"),
+    role: t("skeleton.members.role"),
+    status: t("skeleton.members.status"),
+    lastSeen: t("skeleton.members.lastSeen"),
+    profile: t("skeleton.members.profile"),
+    access: t("skeleton.members.access"),
+    permissions: t("skeleton.members.permissions"),
+    details: t("skeleton.members.details"),
+  };
+}
+
+function settingsSkeletonLabels({ t }: Words): AdminSkeletonLabels["settings"] {
+  return {
+    heading: t("settings.general.title"),
+    intro: t("settings.general.intro"),
+    signatureLabel: t("settings.general.signature.label"),
+    weeklySummaryLabel: t("settings.general.weeklySummary.label"),
+    history: t("skeleton.settings.history"),
+    historyHeading: t("skeleton.settings.historyHeading"),
+    when: t("skeleton.settings.when"),
+    setting: t("skeleton.settings.setting"),
+    change: t("skeleton.settings.change"),
+    by: t("skeleton.settings.by"),
+  };
+}
+
+/** Static labels for every admin route's 1-to-1 pending skeleton, built once in the `/app` layout loader in the request's language. */
+export function adminSkeletonLabelsOf(words: Words, nav: NavLabels): AdminSkeletonLabels {
+  const { t } = words;
+  return {
+    loading: t("skeleton.loading"),
+    nav,
+    home: {
+      storeHeading: t("home.storeHeading"),
+      storeLabel: t("skeleton.home.storeLabel"),
+      planLabel: t("skeleton.home.planLabel"),
+      accessLabel: t("skeleton.home.accessLabel"),
+      contactSupport: t("home.contactSupport"),
+    },
+    support: supportSkeletonLabels(words),
+    plans: {
+      yourPlan: t("skeleton.plans.yourPlan"),
+      usage: t("skeleton.plans.usage"),
+      compare: t("skeleton.plans.compare"),
+      refresh: t("skeleton.plans.refresh"),
+      manage: t("skeleton.plans.manage"),
+    },
+    members: membersSkeletonLabels(words),
+    settings: settingsSkeletonLabels(words),
+    phone: {
+      install: t("skeleton.phone.install"),
+      link: t("skeleton.phone.link"),
+      devices: t("skeleton.phone.devices"),
+    },
+  };
+}

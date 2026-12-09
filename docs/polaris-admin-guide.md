@@ -150,7 +150,14 @@ admin screens. Note where the `<form>` sits.
       {t("offers.delete")}
     </s-button>
 
-    {/* Main column: unslotted s-section children, in reading order. */}
+    {/* Secondary column FIRST in DOM order (zero CLS); compute slot from useSurface() so POS/phone drops it into reading flow. */}
+    <s-box slot={asideSlot}>
+      <s-section heading={t("offers.summary.heading")}>
+        <s-badge tone="success">{t("offers.status.active")}</s-badge>
+      </s-section>
+    </s-box>
+
+    {/* Main column: named s-section children, in reading order. */}
     <s-section heading={t("offers.form.trigger.heading")}>
       <s-text-field label={t("offers.form.name")} name="name" required />
     </s-section>
@@ -158,13 +165,6 @@ admin screens. Note where the `<form>` sits.
     <s-section heading={t("offers.form.reward.heading")}>
       {/* fields */}
     </s-section>
-
-    {/* Secondary column. */}
-    <s-box slot="aside">
-      <s-section heading={t("offers.summary.heading")}>
-        <s-badge tone="success">{t("offers.status.active")}</s-badge>
-      </s-section>
-    </s-box>
   </s-page>
 </form>
 ```

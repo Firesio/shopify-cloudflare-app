@@ -1,22 +1,26 @@
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { localeIn } from "@firesio/app";
 import { grantsOf } from "@firesio/app/platforms/shopify/members";
-import { AppErrorBoundary } from "@firesio/app/platforms/shopify/ui/shell";
+import { AppErrorBoundary, PageLoadingBar } from "@firesio/app/platforms/shopify/ui/shell";
 import { AdminFrame } from "@firesio/app/platforms/shopify/ui/frame";
 import { platformOf } from "@firesio/app/notify/push";
 import { lazy } from "react";
 import type { HeadersFunction, LoaderFunctionArgs, MiddlewareFunction, ShouldRevalidateFunction } from "react-router";
-import { Outlet, redirect, useLoaderData, useLocation } from "react-router";
+import { redirect, useLoaderData, useLocation } from "react-router";
 import { AppNav } from "~/components/AppNav";
+import { AdminOutlet } from "~/components/admin/AdminOutlet";
+import { useRoutePrefetch } from "~/components/admin/use-route-prefetch";
 import { backOf } from "~/core/back";
 import { opensAppWithoutShop } from "~/core/embedded-entry";
 import { MEMBERS } from "~/core/members";
+import { sidebarPathsOf } from "~/core/nav-skeleton";
 import { phoneItems } from "~/components/phone-items";
 import { POLARIS_URL } from "~/core/polaris";
 import { PWA } from "~/core/features";
 import { firesio } from "~/firesio.server";
-import { navLabelsOf } from "~/i18n/labels";
+import { adminSkeletonLabelsOf, navLabelsOf } from "~/i18n/labels";
 import { translatorFor } from "~/i18n/request.server";
+import skeletonStyles from "~/styles/admin/skeleton.css?inline";
 
 /**
  * One middleware guards all of /app: Shopify proves who is asking (`authenticate.admin`), the members library decides whether that
@@ -47,9 +51,10 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
     firesio.shellLabels(isPhone ? { request, context } : { request }),
   ]);
   const nav = navLabelsOf(translator);
+  const skeleton = adminSkeletonLabelsOf(translator, nav);
   // On a paired staff phone (`surface === "pwa"`, only while `PWA` is on) the frame draws the phone's shell instead; `platform` lets an iPhone's bars be glass from the first paint.
   const phone = isPhone ? { shop, platform: platformOf(request.headers.get("user-agent") ?? "", 0), items: [...phoneItems(nav)] } : null;
-  return { apiKey: services.env.SHOPIFY_API_KEY, permissions: member === null ? [] : [...grantsOf(member, MEMBERS)], surface, phone, nav, shellLabels };
+  return { apiKey: services.env.SHOPIFY_API_KEY, permissions: member === null ? [] : [...grantsOf(member, MEMBERS)], surface, phone, nav, skeleton, shellLabels };
 }
 
 /**
@@ -62,21 +67,27 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({ formMethod, default
 const PhoneLayout = PWA ? lazy(() => import("~/components/PhoneLayout")) : null;
 
 export default function AppLayout() {
-  const { apiKey, permissions, surface, phone, nav } = useLoaderData<typeof loader>();
+  const { apiKey, permissions, surface, phone, nav, skeleton } = useLoaderData<typeof loader>();
   const { pathname } = useLocation();
+  // Warms sidebar destination JS modules on idle (`requestIdleCallback`, since `<s-app-nav>` lives in the Shopify parent window) plus in-page links on hover/focus/press.
+  useRoutePrefetch(sidebarPathsOf(permissions));
   // `AdminFrame` picks the shell the surface needs (the web admin and POS: App Bridge, Polaris, this menu, the POS bar; a paired phone: its own shell, a separate chunk
   // requested only by a phone and only while `PWA` is on). It adds no element of its own on the web admin.
   return (
-    <AdminFrame
-      surface={surface}
-      apiKey={apiKey}
-      polarisUrl={POLARIS_URL}
-      back={backOf(pathname)}
-      nav={<AppNav permissions={permissions} labels={nav} />}
-      {...(phone !== null && PhoneLayout !== null ? { phone: { layout: PhoneLayout, shop: phone.shop, platform: phone.platform, items: phone.items } } : {})}
-    >
-      <Outlet />
-    </AdminFrame>
+    <>
+      <style>{skeletonStyles}</style>
+      <AdminFrame
+        surface={surface}
+        apiKey={apiKey}
+        polarisUrl={POLARIS_URL}
+        back={backOf(pathname)}
+        nav={<AppNav permissions={permissions} labels={nav} />}
+        {...(phone !== null && PhoneLayout !== null ? { phone: { layout: PhoneLayout, shop: phone.shop, platform: phone.platform, items: phone.items } } : {})}
+      >
+        <PageLoadingBar />
+        <AdminOutlet labels={skeleton} />
+      </AdminFrame>
+    </>
   );
 }
 

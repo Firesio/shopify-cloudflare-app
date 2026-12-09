@@ -1,0 +1,35 @@
+/*
+ * The embedded admin's loading pulse: Polaris 2 web components ship no skeleton element and no animation prop, so a
+ * placeholder carrying `data-skeleton` pulses its opacity (1 -> 0.45 -> 1) and stops under `prefers-reduced-motion: reduce`.
+ * Inlined by `app/routes/app/layout.tsx` (zero extra HTTP round trips).
+ *
+ * Why `display: block` on `s-box[data-skeleton]`: Polaris web component hosts default to `display: contents`, and CSS
+ * opacity has no effect on an element that generates no box.
+ */
+s-box[data-skeleton] {
+  display: block;
+  animation: firesio-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+s-badge[data-skeleton] {
+  display: inline-block;
+  animation: firesio-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes firesio-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  s-box[data-skeleton],
+  s-badge[data-skeleton] {
+    animation: none;
+  }
+}
