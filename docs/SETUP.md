@@ -7,6 +7,7 @@ Use this checklist after creating a repository from the template. The template i
 ```bash
 export NPM_TOKEN=...                          # read:packages; never written into a file
 npm install
+npm run skills:sync                           # once per machine: shared Firesio studio skills for Claude Code + Antigravity
 npm run new-app -- <slug> "<Display Name>"    # once; renames everything, prints the Cloudflare resources to create
 cp .dev.vars.example .dev.vars
 npm run config:link:dev
@@ -14,7 +15,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Fill local secrets in `.dev.vars`; never commit it. Add feature code under `app/core` (decisions and use cases), `app/db` (its tables) and `app/routes` (loaders call `firesio.from(context)`), following the layers (`.claude/rules/core.md`); what the preset can already do (support, members, plans, metrics, content, notifications) is an option of `createFiresio`, not new code.
+Fill local secrets in `.dev.vars`; never commit it. Add feature code under `app/core` (decisions and use cases), `app/db` (its tables) and `app/routes` (loaders call `firesio.from(context)`), following the layers (`.agents/rules/core.md`); what the preset can already do (support, members, plans, metrics, content, notifications) is an option of `createFiresio`, not new code.
 
 ## App identity
 

@@ -5,7 +5,7 @@ description: Add a D1 table or column with its migration, its adapter, and check
 
 # Add a D1 table
 
-Rules: `.claude/rules/data.md` (shop-scoped, bound values, no query per row, forward-only migrations). Read it first. If `@firesio/app` already has the table (`@firesio/app/*/d1`, `@firesio/app/preset/d1`), use that: do not add a second one.
+Rules: `.agents/rules/data.md` (shop-scoped, bound values, no query per row, forward-only migrations). Read it first. If `@firesio/app` already has the table (`@firesio/app/*/d1`, `@firesio/app/preset/d1`), use that: do not add a second one.
 
 1. **Schema**: a table in `app/db/schema.ts` (`app/firesio.server.ts` hands that module to the preset as `schema`). Shop-scoped tables carry `shop` and every index starts with it. Money is an integer minor-unit column plus a currency column.
 2. **Migration**: `npm run db:generate`, **read the SQL**, then `npm run db:migrate:local`. Never hand-edit an applied migration; a removed column is two deploys; a renamed table or column is a rename in the SQL (answer drizzle-kit's "created or renamed?" truthfully), never a drop and a create, with a test that rows written before it survive (`tools/architecture/migration-rows.test.ts`).

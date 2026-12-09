@@ -5,7 +5,7 @@ description: Build or change a page in the embedded Shopify admin (/app/**) with
 
 # Add an embedded admin page
 
-Rules (they load when you open `app/routes/app/**`): `polaris-app-home`, `polaris-dashboard`, `shopify-and-ui`. Polaris reference: the Shopify docs (`shopify-plugin:shopify-polaris-app-home` skill or the Shopify dev MCP); there is no local mirror.
+Rules (loaded on demand from `.agents/rules/`): `polaris-app-home`, `polaris-dashboard`, `shopify-and-ui`, `merchant-speed`. Polaris reference: Shopify docs (`shopify` / `shopify-plugin:shopify-polaris-app-home` skill or the Shopify dev MCP in `.mcp.json`) plus the shared `shopify-polaris-2` studio skill (`Firesio/skills`, `npm run skills:sync`) for embedded iframe pre-hydration, slot gotchas, and Index Table filters. If adding Shopify extensions or App Proxy routes, also read `shopify-extensions-and-app-proxy` (`Firesio/skills`).
 
 **First ask: is it a page the libraries already have?** Support, members, plans (and, once mounted, notifications and content) are `@firesio/app/ui/*` route modules: add a two-line file (`export { default, loader, action } from "@firesio/app/ui/<group>/<page>";`) and the route in `app/routes.ts`; `firesio.adminMiddleware` (the /app layout's) already hands them their deps, and the words come from the `labels` option of `createFiresio` (`app/i18n/labels.ts`). The notifications and content pages are wired by the same middleware once the app declares `notifications` (a type of its own) or `content.catalogue` in `createFiresio`; mount them at `paths.content` and the like. To change such a page, change the library (platform repo), not a copy here.
 
@@ -18,5 +18,5 @@ For the app's own page:
 5. **Structure**: sections are direct children of `s-page`; spacing only from `s-section`/`s-stack`/`s-grid`; a toast on every create/update; `loading` on the submitting button only.
 6. **Words**: plain strings in a label object built per language in `app/i18n/` (the app's to create: the template has no words of its own beyond its placeholder pages); dates and money through `Intl` with the shop's zone and locale.
 7. **Speed**: the loader awaits only what the page cannot render without; bounded queries.
-8. **Validate** the markup with the `shopify-plugin:shopify-polaris-app-home` skill's `validate.mjs`.
-9. **Tests**: loaders, actions and the guard on the server side. Polaris cannot be unit-tested: verify the rendering by hand and **say so**.
+8. **Validate** the markup with the Shopify skill validator (`shopify` / `shopify-plugin:shopify-polaris-app-home`) and `npm run verify` (`tools/architecture/polaris-guard.test.ts`).
+9. **Tests**: loaders, actions and the guard on the server side. Polaris cannot be unit-tested: verify the rendering by hand (or run the `ux-audit` skill from `Firesio/skills` against the live app) and **say so**.

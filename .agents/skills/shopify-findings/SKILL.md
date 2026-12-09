@@ -30,7 +30,7 @@ rg -n -i '<keyword>' docs/shopify-api-invariants.md   # e.g. refresh, tombstone,
 
 ## Rules for using it
 
-- A live docs lookup (`shopify-plugin:*` skills) always wins over this file. If it contradicts the log, say so and fix the log in the same change.
+- A live docs lookup (`shopify` / `shopify-plugin:*` skills or Shopify dev MCP) always wins over this file. If it contradicts the log, say so and fix the log in the same change.
 - Rows marked **Unverified** are guesses. Do not build on them as if settled.
 - When you learn something expensive (API quirk, protected-data scope, behaviour unlike its docs), add a row with **how and when you verified it**
   and the **design consequence**. Move an unverified item up only with what you observed and the date.

@@ -5,12 +5,12 @@
 
 ## If you are an agent working in a DERIVED app
 
-`CLAUDE.md` in the template says placeholders stay and nobody asks for real values. **That is reversed the moment the repository is an app**: the work is to make it real. You are in a derived app when the owner says so or `npm run new-app` has been run. Do this as part of the adoption, not later:
+`AGENTS.md` in the template (included by `CLAUDE.md`) says placeholders stay and nobody asks for real values. **That is reversed the moment the repository is an app**: the work is to make it real. You are in a derived app when the owner says so or `npm run new-app` has been run. Do this as part of the adoption, not later:
 
 1. **Replace every placeholder** (run `npm run check:placeholders`; it must pass before a production deploy). Surfaces: `app/core/identity.ts` (name, brand, contacts, legal address and effective date), `app/routes/public/**` (landing, support, privacy, terms), `app/core/plans.ts` (plan names, prices, limits), `app/routes/app/home.tsx` (the placeholder home page), `wrangler.jsonc` (real resource ids, `SHOPIFY_APP_URL`, app handle, `SCOPES`, `PARTNER_ORG_ID`, `PARTNER_APP_ID`, `EVENT_HASH_KEY_ID`), `shopify.app*.toml` (client id, URLs, scopes, webhooks), and the support copy (only state a response time the business really commits to).
 2. **Unknown real value (legal address, app name, price, SLA): ask the owner.** Never invent one, never weaken `check:placeholders`.
 3. **Fix the docs and the agent instructions in the same change.** The derived app is not a template any more:
-   - In `CLAUDE.md`, replace "What this repo is" with a short "This app" section (what it does, who it is for, what is deliberately out of scope) and delete the "placeholders are intentional" rule; `check:placeholders` is now an ordinary release gate.
+   - In `AGENTS.md` (`CLAUDE.md` stays `@AGENTS.md`), replace "What this repo is" with a short "This app" section (what it does, who it is for, what is deliberately out of scope) and delete the "placeholders are intentional" rule; `check:placeholders` is now an ordinary release gate. Keep `AGENTS.md` under 24 KB (`scripts/agent-docs.test.mjs`).
    - Rewrite `docs/README.md` for the app: drop template-only documents that no longer apply (`SETUP.md`, this checklist once complete); keep `UPGRADING.md` and `template-files.json` if the app still pulls template updates.
    - Record the app's own verified Shopify findings in `docs/shopify-api-invariants.md` and its own decisions in the rule that owns the area.
    - Get the app declared in the portal (section 5): one pull request to the Firesio platform repo. Until it is merged and deployed, the portal lists the app as pending and stores none of its events.
@@ -22,7 +22,7 @@
    and email branding derived from it.
 2. **Shopify:** keep client IDs, app handles, plan handles and shop
    domains separate; validate each against the API/configuration that owns it.
-3. **Database:** the app's own tables are in `app/db/schema.ts` (passed to `createFiresio({ schema })`, so `shop/redact` erases every one that has a `shop` column), the shared ones are `@firesio/app`'s (`drizzle.config.ts` lists their schemas); queries are bound and preserve shop isolation (`.claude/rules/data.md`).
+3. **Database:** the app's own tables are in `app/db/schema.ts` (passed to `createFiresio({ schema })`, so `shop/redact` erases every one that has a `shop` column), the shared ones are `@firesio/app`'s (`drizzle.config.ts` lists their schemas); queries are bound and preserve shop isolation (`.agents/rules/data.md`).
 4. **Tests:** assert rendered output and persisted state, especially billing,
    quotas, retries, tenant isolation, and launch placeholder checks.
 
@@ -93,7 +93,7 @@ and evidence; a checked box is not a substitute for a tested implementation.
   needs its meter in the Partner Dashboard, `services.billedUsage.record(...)` and `firesioSchemaPaths({ metered: true })`.
 - AI works out of the box: the support form's spam check asks Cloudflare's decision model (Clef) and answers "no opinion" when
   it is unavailable, so a real customer's mail is never lost to a model; a feature of your own calls the shop's `ai`
-  (`CLAUDE.md`, section "AI"). Cloudflare's Auto Router picks the model; pin one per feature in `ai.models` only when a
+  (`AGENTS.md`, section "AI"). Cloudflare's Auto Router picks the model; pin one per feature in `ai.models` only when a
   feature needs it. Before merchants see AI, pass `ai: { gate }` to `createFiresio` with an explicit entitlement, quota,
   abuse, cost and emergency-disable policy (and an AI Gateway spend limit on the `app` metadata as a safety net), and test
   the normal, over-limit, provider-failure and refused states.
@@ -148,7 +148,7 @@ and evidence; a checked box is not a substitute for a tested implementation.
 - Confirm the production crons (`30 3 * * *` daily, `* * * * *` outbox drain), the webhook
   queue/DLQ names and the rate-limit bindings are present (`check:placeholders` and
   `scripts/wrangler-bindings.test.mjs` read them).
-- **Declare the app in the portal: ONE pull request to the Firesio platform repo; the review is the approval (there is no Register button). This is the one copy of the steps: the README, SETUP, CLAUDE.md and `npm run new-app` point here.**
+- **Declare the app in the portal: ONE pull request to the Firesio platform repo; the review is the approval (there is no Register button). This is the one copy of the steps: the README, SETUP, AGENTS.md and `npm run new-app` point here.**
   1. `apps/portal/app/core/apps/declared-apps.ts`: an entry with the app's `slug` (the `appSlug` its events carry,
      `app/core/identity.ts`), `name`, `kind`, the `binding` key (a service binding of the portal's `Env`; `wrangler types`
      gives it to the type and `apps/portal/app/shell/apps/app-bindings.ts` says how to reach it), optionally default `modules`,

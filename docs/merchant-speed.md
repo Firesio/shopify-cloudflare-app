@@ -2,7 +2,7 @@
 
 How the merchant side (`/app/**`) is kept fast, the rules that keep it that way, and how to measure it. Verified Shopify and
 Cloudflare facts are in [`shopify-api-invariants.md`](shopify-api-invariants.md); the rule file agents load is
-[`merchant-speed.md`](../.claude/rules/merchant-speed.md).
+[`merchant-speed.md`](../.agents/rules/merchant-speed.md).
 
 ## What the merchant waits for
 
@@ -26,7 +26,7 @@ Client-side navigations skip 1, 2 and the layout loader (its `shouldRevalidate` 
 2. **Every outbound call has a timeout.** The preset's Partner API read has one (10 s, `AbortSignal.timeout`). A Shopify Admin or Partner call in a
    loader needs one too, and a loader should not wait for it unless the page is wrong without it.
 3. **Read once per request.** A pure read that several call sites repeat is made once, in the loader, and passed down. Never memoise in module
-   scope: an isolate is shared across shops (`.claude/rules/core.md`).
+   scope: an isolate is shared across shops (`.agents/rules/core.md`).
 4. **Do not write KV on a read path.** KV rate-limits writes to one key (about one a second); concurrent writers to one key are a bug.
 5. **Hashed assets are cached for a year.** `public/_headers` has `/assets/*` with `public, max-age=31536000, immutable`. Vite puts a content hash in
    every filename there, so a deploy changes the URL, and the document (rendered by the Worker, never cached by this rule) always points at the
@@ -37,11 +37,11 @@ Client-side navigations skip 1, 2 and the layout loader (its `shouldRevalidate` 
    minified bundle renames it, which is why `thrownResponseHtml` (`@firesio/app/ui/shell`, rendered by `AppErrorBoundary` and the root's boundary) exists. Read an error by `status`/`code`/`instanceof`.
 7. **A loader's cost is the number of sequential D1 waits.** D1 runs one query at a time per database, so `Promise.all` saves network time, not
    database time. Combine reads with `db.batch`, never query in a loop, and put anything a page does not need to paint behind a streamed region
-   (`.claude/rules/polaris-app-home.md`, "Loading").
+   (`.agents/rules/polaris-app-home.md`, "Loading").
 8. **Nothing scans a shop's whole history on a page view.** A query behind a list, a count or a dashboard must be bounded by an index that matches its
    `WHERE` and `ORDER BY` (tenant first), or read a counter or a short-lived cache. "50 000 rows for one shop" is the test case. Check with
    `EXPLAIN QUERY PLAN`; a `SCAN` or `USE TEMP B-TREE` over the shop's rows is the red flag. Production tables get new indexes by a forward-only
-   migration (`.claude/rules/data.md`).
+   migration (`.agents/rules/data.md`).
 9. **Polling is bounded.** A revalidation loop has a ceiling (time or count), backs off, and pauses when `document.hidden`. An unbounded 3 s loop re-runs
    the whole loader for every open tab.
 10. **A streamed region that can take longer than `streamTimeout` (5 s in `app/entry.server.tsx`) is a defect:** it renders as a failure to a shop that is

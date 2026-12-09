@@ -5,7 +5,9 @@ description: Review an embedded admin page (Polaris) or a whole admin area for r
 
 # Audit an admin page
 
-Read-only unless asked to fix. Standards: `.claude/rules/polaris-app-home.md` (incl. "Loading"), `shopify-and-ui.md`, `merchant-speed.md`, `core.md`, `testing.md`, `docs/polaris-admin-guide.md`.
+Read-only unless asked to fix. Standards: `.agents/rules/polaris-app-home.md` (incl. "Loading"), `shopify-and-ui.md`, `merchant-speed.md`, `core.md`, `testing.md`, `docs/polaris-admin-guide.md`, and the `shopify-polaris-2` skill (`Firesio/skills`, `npm run skills:sync`).
+
+> **Scope split:** Use **this skill** for static code/Polaris/speed audits of admin routes and components. For a **live visual, UX, semantic, IA, storefront, or email audit** of a running app, use the **`ux-audit`** skill from `Firesio/skills` (blind browser critic pass).
 
 1. **Elements**: for every `s-*` tag, attribute, slot and nesting, check `node_modules/@shopify/polaris-types/dist/custom-elements.json` (and the component's reference page in the Shopify docs). Verify a finding yourself before reporting it (an earlier audit wrongly called `s-spinner size="large"` invalid; the manifest allows it).
 2. **Rules**: the right mechanism owns each job (save bar, back link, Resource Picker, spacing from `s-section`/`s-stack`/`s-grid`); no custom CSS or style attribute on an admin page; `<form>` wraps `s-page`.
@@ -14,5 +16,5 @@ Read-only unless asked to fix. Standards: `.claude/rules/polaris-app-home.md` (i
 5. **Accessibility**: labels, heading order, meaning not carried by tone alone, focus after a modal.
 6. **Words**: no hardcoded aria-labels; strings through the label objects of `app/i18n/`; dates and money through `Intl` with the shop's zone and locale.
 7. **Speed**: the loader awaits only auth; every outbound call has a timeout; no per-row query; polling is bounded.
-8. **Sort every finding** (`CLAUDE.md`, "What this repo is"): *template defect* (fix), *per-app decision* such as copy, prices, legal, SLA (leave), *intentional seam* with no caller here (keep). Placeholders are never findings.
-9. Report a table: severity, file:line, what, why, fix; then what you checked and what you could not (you cannot render the UI).
+8. **Sort every finding** (`AGENTS.md`, "What this repo is"): *template defect* (fix), *per-app decision* such as copy, prices, legal, SLA (leave), *intentional seam* with no caller here (keep). Placeholders are never findings.
+9. Report a table: severity, file:line, what, why, fix; then what you checked and what you could not (for visual/runtime UX checks, recommend running `ux-audit`).

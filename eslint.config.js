@@ -27,7 +27,8 @@ const NO_PACKAGE_PAGES = { group: ["@firesio/app/platforms/shopify/ui", "@firesi
 export default tseslint.config(
   {
     ignores: [
-      // Claude config — not our source.
+      // Agent config — not our source.
+      ".agents/**",
       ".claude/**",
       "build/**",
       ".react-router/**",

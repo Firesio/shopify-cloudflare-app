@@ -4,7 +4,7 @@ import { check, getTableConfig, SQLiteSyncDialect, sqliteTable, text } from "dri
 import { describe, expect, it } from "vitest";
 
 /**
- * The recipe of `CLAUDE.md` ("Layout", a value list core and db both need), as written there: the list is declared ONCE, in the
+ * The recipe of `.agents/rules/core.md` ("Value lists shared by core and db", referenced from `AGENTS.md`), as written there: the list is declared ONCE, in the
  * feature's vocabulary (`app/core/orders/vocabulary.ts`), and the table's CHECK constraint is built from it (`app/db/orders.ts`).
  * Here both halves sit in one file (lint holds the real files to the layout: `boundaries.test.ts`); this proves the constraint the
  * recipe writes is a real one, with its values inlined (DDL takes no bound parameter), in SQLite itself (`node:sqlite`).

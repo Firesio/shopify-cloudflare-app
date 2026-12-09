@@ -35,6 +35,7 @@
     "deploy:prod": "node scripts/shopify.mjs app deploy --config shopify.app.toml",
     "env": "node scripts/shopify.mjs app env",
     "check:placeholders": "node scripts/check-placeholders.mjs production",
+    "skills:sync": "npx -y skills add Firesio/skills -g -a claude-code -a antigravity -y",
     "new-app": "node scripts/new-app.mjs"
   },
   "dependencies": {

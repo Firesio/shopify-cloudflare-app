@@ -28,6 +28,7 @@ gh repo create my-new-app --template Firesio/shopify-cloudflare-app --private --
 cd my-new-app
 export NPM_TOKEN=...            # a read-only (read:packages) token for the @firesio packages (`@firesio/app`, `@firesio/portal-contract`); .npmrc only references it
 npm install
+npm run skills:sync             # once per machine: installs Firesio/skills (ux-audit, shopify-polaris-2, shopify-extensions-and-app-proxy) globally for Claude Code + Antigravity
 npm run new-app -- repair-service-ops "Repair Service Ops"   # renames everything, lists the Cloudflare resources to create
 cp .dev.vars.example .dev.vars   # then fill it in
 npm run config:link:dev          # dev Shopify app (rewrites shopify.app.dev.toml: diff it)
@@ -47,7 +48,7 @@ producer and `export const AdminApi = firesio.AdminApi`) is already here.
 
 ## Layout
 
-The standard shape of every Firesio app (the full table, what each folder may import and how a feature grows: `CLAUDE.md`, "Layout";
+The standard shape of every Firesio app (the full table, what each folder may import and how a feature grows: `AGENTS.md`, "Layout" and `.agents/rules/core.md`;
 `eslint.boundaries.js` and `eslint.config.js` enforce it, `tools/architecture/boundaries.test.ts` proves it). Folders marked (empty) have no file in
 the template: a derived app fills them as its features need, one sub-folder or file per feature.
 
@@ -177,7 +178,7 @@ Workers Builds installs the private `@firesio` packages only if the build has `N
 
 ## Scripts
 
-`npm run verify`, `new-app`, `dev`, `build`, `db:generate`, `db:migrate:local`, `db:migrate`, `cf:deploy`, `check:placeholders`,
+`npm run verify`, `skills:sync`, `new-app`, `dev`, `build`, `db:generate`, `db:migrate:local`, `db:migrate`, `cf:deploy`, `check:placeholders`,
 `cf-typegen` (after every `wrangler.jsonc` change; `worker-configuration.d.ts` is committed on purpose; `cf-typegen:check` is part of `verify`), the Shopify wrappers (`config:link:*`, `deploy:*`, `generate`, `env`).
 
 The Admin GraphQL client has no codegen here (no document uses it yet). Add it with the first Admin GraphQL document: `npm i -D @shopify/api-codegen-preset graphql-config`, a `.graphqlrc.ts` with `shopifyApiProject({ apiType: ApiType.Admin, apiVersion, documents: ["./app/**/*.{ts,tsx}"], outputDir: "./app/types" })` (`apiVersion`: `ADMIN_API_VERSION` of `@firesio/app/shell`), a `graphql-codegen` script, and `app/types/` in `.gitignore`; follow the `shopify-plugin:shopify` skill for the document itself.
@@ -189,6 +190,10 @@ to patched versions. Remove one only after checking `npm audit` without it.
 
 ## Conventions for agents
 
-`CLAUDE.md` is the contract; `.claude/rules/` loads per area; `.claude/skills/` has the recipes; `docs/` is reference. Changing the
-template: edit `CHANGELOG.md` and `template-files.json` (a tracked file must be classified as the template's or the app's), and say in the
-entry what a derived app does besides the merge.
+Works identically in **Antigravity** and **Claude Code** (plus Cursor and Codex) with zero duplicated files:
+
+- `AGENTS.md` is the single root contract (under Antigravity's 24 KB limit); `CLAUDE.md` is a 1-line `@AGENTS.md` include for Claude Code.
+- `.agents/rules/*.md` are the canonical per-area rules with dual frontmatter (`trigger: model_decision` + `description:` for Antigravity, `paths:` for Claude Code), symlinked in `.claude/rules/*.md`.
+- `.agents/skills/*/SKILL.md` are the repo's local recipe skills (`add-admin-page`, `add-db-table`, `add-webhook-topic`, `audit-admin-page`, `shopify-findings`), symlinked in `.claude/skills/*`.
+- Shared Firesio studio skills (`ux-audit`, `shopify-polaris-2`, `shopify-extensions-and-app-proxy` from `Firesio/skills`) are never copied into app repos — run `npm run skills:sync` once per machine to install/update them globally for both Claude Code and Antigravity.
+- `docs/` is reference (never auto-loaded). `scripts/agent-docs.test.mjs` enforces the zero-duplication contract. Changing the template: edit `CHANGELOG.md` and `template-files.json` (a tracked file must be classified as the template's or the app's), and say in the entry what a derived app does besides the merge.

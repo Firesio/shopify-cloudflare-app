@@ -112,7 +112,7 @@ npx wrangler tail --env production --format json --status error
 What a rollback cannot do: it reaches the last 100 versions; it is refused when the target version binds a KV namespace, R2 bucket or queue that has since been deleted, and when the move would
 change a Durable Object class's lifecycle (`migrations`). It does not change a resource a binding points at, and it does not touch D1.
 
-**That is why migrations are expand-only** (`.claude/rules/data.md`, `tools/architecture/migration-guard.test.ts`): a release applies its migrations BEFORE the new code is live, so the previous
+**That is why migrations are expand-only** (`.agents/rules/data.md`, `tools/architecture/migration-guard.test.ts`): a release applies its migrations BEFORE the new code is live, so the previous
 version's code runs on the new schema, and after a rollback the old code runs on it for good. A removal (`DROP`, `RENAME`) is its own `*_contract.sql` file, released one version AFTER the code stopped
 reading the thing. If the failed release includes a migration, the rolled-back Worker is compatible with it by construction; if you broke that rule, ship a forward corrective migration. Do not apply
 an old migration file in reverse without an approved, tested recovery plan.

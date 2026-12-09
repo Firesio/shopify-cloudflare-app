@@ -4,7 +4,7 @@ import { checkMigrations } from "@firesio/app/core/testing/migrations";
 import { describe, expect, it } from "vitest";
 
 /**
- * EXPAND, THEN CONTRACT (`.claude/rules/data.md`). A release applies its migrations BEFORE the new code is live, and D1 does not roll back with
+ * EXPAND, THEN CONTRACT (`.agents/rules/data.md`). A release applies its migrations BEFORE the new code is live, and D1 does not roll back with
  * `wrangler rollback`, so for a while the previous version's code runs on the new schema: a migration after the baseline may only ADD. A removal
  * (`DROP TABLE`, `DROP COLUMN`, `RENAME`, `ALTER ... DROP`) is its own file named `<number>_<name>_contract.sql`, released one version after the code
  * stopped reading the thing. The baseline is the latest migration that existed when the guard was added (the template's 2.0 move: `0005`, history); move it

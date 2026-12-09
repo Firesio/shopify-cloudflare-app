@@ -3,7 +3,18 @@ import test from "node:test";
 import { selectChecks } from "./precommit.mjs";
 
 test("a docs-only commit checks nothing", () => {
-  assert.deepEqual(selectChecks(["README.md", "docs/webhooks.md", ".claude/rules/testing.md"]), { lint: [], typecheck: false });
+  assert.deepEqual(
+    selectChecks([
+      "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/webhooks.md",
+      ".agents/rules/testing.md",
+      ".agents/skills/add-db-table/SKILL.md",
+      ".claude/rules/testing.md",
+    ]),
+    { lint: [], typecheck: false },
+  );
 });
 
 test("a TypeScript file is linted and typechecked", () => {

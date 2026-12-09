@@ -91,7 +91,7 @@ whose body is a React Email component; every text is `words.t(key)` from the cat
 `unsubscribeUrl`** (a mail on consent whose render lacks it is refused). The sender `app` (Cloudflare Email over `EMAIL`, from `EMAIL_FROM`) and `support` are the preset's; add one (`resend()` and the others of
 `@firesio/app/notify/providers`) to send from another provider. **Cloudflare Email carries transactional mail only**, so campaigns (mail on consent) need a sender that accepts consent and are off in the template.
 `send(type, { account, to, vars })` is `services.notify.send(message, { shop, to, vars, dedupeKey })`. The package's own mails (support replies, invitations, the seats notice) are React Email bodies in the app's layout;
-replace one by declaring a message with the same id. `NOTIFY_SECRET` (32+ characters) is required. Rule: `.claude/rules/notify.md`. Port each old message by hand; keep its golden test through the new pipeline
+replace one by declaring a message with the same id. `NOTIFY_SECRET` (32+ characters) is required. Rule: `.agents/rules/notify.md`. Port each old message by hand; keep its golden test through the new pipeline
 (`testNotify` with `reactEmailRenderer()`).
 
 ## 6. `wrangler.jsonc`, top level AND `env.production` (a named environment inherits nothing)
