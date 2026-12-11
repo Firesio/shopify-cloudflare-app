@@ -165,6 +165,8 @@
       "routes": [{ "pattern": "REPLACE_ME", "custom_domain": true }],
       "workers_dev": false,
       "preview_urls": false,
+      // Colocate the Worker with ENAM D1 (us-east-1) so multi-query SSR loaders never pay cross-region D1 hops or Smart Placement cold-route misses.
+      "placement": { "region": "aws:us-east-1" },
       "observability": { "enabled": true, "head_sampling_rate": 1, "redact_query_string": true, "traces": { "enabled": true, "head_sampling_rate": 0.05 }, "issues": { "enabled": true } },
       "limits": { "cpu_ms": 10000 },
       // Daily (the snapshot, the prune) and hourly (the uninstall probe, token refresh, the sweeps, the flows reconcile, the fallback outbox drain).

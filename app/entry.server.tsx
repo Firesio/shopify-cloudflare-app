@@ -16,11 +16,23 @@ export function handleError(error: unknown, { request }: { request: Request }): 
   if (log !== null) console.error(JSON.stringify(log));
 }
 
+const SHOPIFY_CDN_PRECONNECT = "<https://cdn.shopify.com>; rel=preconnect; crossorigin";
+
+function isEmbeddedPath(pathname: string): boolean {
+  return pathname === "/app" || pathname.startsWith("/app/");
+}
+
+function isShopifyAuthPath(pathname: string): boolean {
+  return isEmbeddedPath(pathname) || pathname === "/auth" || pathname.startsWith("/auth/");
+}
+
 /** Workers entry: the Web Streams renderer (workerd has neither `renderToPipeableStream` nor `node:stream`). */
 export default async function handleRequest(request: Request, responseStatusCode: number, responseHeaders: Headers, reactRouterContext: EntryContext) {
-  // The embedded-app CSP (frame-ancestors for the shop and Shopify admin). The app's own security headers are added to every
-  // response, not only to this one, by the Worker's `fetch` (workers/app.ts).
-  firesio.shopify.addDocumentResponseHeaders(request, responseHeaders);
+  const { pathname } = new URL(request.url);
+  // Scope the embedded-app CSP (frame-ancestors) to /app and /auth so public pages never receive admin frame headers,
+  // and emit a preconnect Link hint for Shopify's CDN (App Bridge + Polaris) so Cloudflare Early Hints (103) warms TLS early.
+  if (isShopifyAuthPath(pathname)) firesio.shopify.addDocumentResponseHeaders(request, responseHeaders);
+  if (isEmbeddedPath(pathname)) responseHeaders.append("Link", SHOPIFY_CDN_PRECONNECT);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), streamTimeout + 1000);

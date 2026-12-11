@@ -39,7 +39,7 @@
     "new-app": "node scripts/new-app.mjs"
   },
   "dependencies": {
-    "@firesio/app": "^4.9.0",
+    "@firesio/app": "^5.0.0",
     "@firesio/portal-contract": "^2.1.0",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.1",

@@ -45,6 +45,8 @@ export default [
     route("request-access", "routes/app/request-access.ts"),
     // Where the page reports the surface it runs on (the Shopify POS webview); `app/surface.test.ts` holds this line.
     route("surface", "routes/app/surface.ts"),
+    // Real-user Shopify Admin Web Vitals (`@firesio/app/platforms/shopify/ui/vitals/report`): POSTs validated batches into `USAGE` Analytics Engine.
+    route("vitals", "routes/app/vitals.ts"),
     // The member's own page about their phones: only while the staff phone app is on (`app/core/features.ts`).
     ...(PWA ? phoneAppRoutes : []),
     route("plans", "routes/app/plans.tsx"),

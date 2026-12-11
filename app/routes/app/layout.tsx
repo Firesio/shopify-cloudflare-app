@@ -81,6 +81,7 @@ export default function AppLayout() {
         apiKey={apiKey}
         polarisUrl={POLARIS_URL}
         back={backOf(pathname)}
+        vitalsAction="/app/vitals"
         nav={<AppNav permissions={permissions} labels={nav} />}
         {...(phone !== null && PhoneLayout !== null ? { phone: { layout: PhoneLayout, shop: phone.shop, platform: phone.platform, items: phone.items } } : {})}
       >

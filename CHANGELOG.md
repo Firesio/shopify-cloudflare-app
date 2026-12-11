@@ -3,6 +3,15 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v5.0.0
+
+**`@firesio/app` 5.0.0 + Shopify Admin LCP & Web Vitals baseline** (2026-12-11).
+
+- `@firesio/app` `^5.0.0` in `package.json` and the lockfile (adds built-in Shopify Admin Web Vitals collector wired through `adminMiddleware` into `USAGE` Analytics Engine).
+- Mounted `app/routes/app/vitals.ts` at `/app/vitals` under `/app` layout and enabled `vitalsAction="/app/vitals"` on `<AdminFrame>`.
+- Added explicit `placement: { region: "aws:us-east-1" }` under `env.production` in `wrangler.jsonc` so production Workers colocate with ENAM D1 without Smart Placement cold-route hops.
+- Scoped `firesio.shopify.addDocumentResponseHeaders` in `app/entry.server.tsx` to `/app*` and `/auth*`, and added a `Link: <https://cdn.shopify.com>; rel=preconnect; crossorigin` header on `/app*` documents for Cloudflare Early Hints (103).
+
 ## template-v4.4.1
 
 **`@firesio/app` 4.4.1** (2026-12-03). Nothing to change in an app's code, config or database (unless the app overrides `plans` translations outside the 8 shipped package locales, in which case add `plans.line.pendingChangeNoDate` and `plans.billingCycleNote`).

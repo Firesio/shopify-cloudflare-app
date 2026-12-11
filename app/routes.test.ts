@@ -29,6 +29,12 @@ describe("app/routes.ts", () => {
     expect(upload?.parents).toContain("routes/app/layout.tsx");
   });
 
+  it("mounts the Web Vitals report route at /app/vitals, under the /app layout (its middleware authenticates first)", () => {
+    const vitals = mounted(routes).get("routes/app/vitals.ts");
+    expect(vitals?.path).toBe("/app/vitals");
+    expect(vitals?.parents).toContain("routes/app/layout.tsx");
+  });
+
   it.each([
     ["routes/app/blocked.tsx", "blocked", "/app/blocked"],
     ["routes/app/request-access.ts", "requestAccess", "/app/request-access"],
