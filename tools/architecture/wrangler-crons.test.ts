@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DAILY_CRON, DEVELOPMENT_CRON, HOURLY_CRON, KNOWN_CRONS } from "@firesio/app";
+import { DAILY_CRON, DEVELOPMENT_CRON, DRAIN_ONLY_CRON, HOURLY_CRON, KNOWN_CRONS } from "@firesio/app";
 import { describe, expect, it } from "vitest";
 import { stripJsonComments } from "../../scripts/wrangler-config.mjs";
 
@@ -24,9 +24,9 @@ function productionOf(source: unknown): unknown {
 }
 
 describe("wrangler.jsonc triggers", () => {
-  it("production runs the daily and hourly crons, and nothing the preset does not know", () => {
+  it("production runs the daily, hourly and every-minute crons (the quarter-hour token refresh), and nothing the preset does not know", () => {
     const production = cronsOf(productionOf(config));
-    expect([...production].sort()).toEqual([DAILY_CRON, HOURLY_CRON].sort());
+    expect([...production].sort()).toEqual([DAILY_CRON, HOURLY_CRON, DRAIN_ONLY_CRON].sort());
     for (const cron of production) expect(KNOWN_CRONS, cron).toContain(cron);
   });
 

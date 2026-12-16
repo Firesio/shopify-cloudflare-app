@@ -170,8 +170,9 @@
       "observability": { "enabled": true, "head_sampling_rate": 1, "redact_query_string": true, "traces": { "enabled": true, "head_sampling_rate": 0.05 }, "issues": { "enabled": true } },
       "limits": { "cpu_ms": 10000 },
       // Daily (the snapshot, the prune) and hourly (the uninstall probe, token refresh, the sweeps, the flows reconcile, the fallback outbox drain).
-      // Portal events drain immediately via waitUntil; add "* * * * *" only when the app declares minute jobs (`every: "minute"`).
-      "triggers": { "crons": ["30 3 * * *", "0 * * * *"] },
+      // Every minute: the quarter-hour token refresh (@firesio/app 7.2: no request waits on a token exchange) and the minute jobs.
+      // Without it the tokens are still refreshed hourly, and the last minutes of each token's hour pay an inline exchange.
+      "triggers": { "crons": ["30 3 * * *", "0 * * * *", "* * * * *"] },
       "queues": {
         "producers": [
           { "binding": "WEBHOOK_QUEUE", "queue": "my-app-webhooks-prod" },
