@@ -53,7 +53,7 @@ Do this before and after any change that claims to make the admin faster.
 
 | What | How |
 |---|---|
-| Real-user numbers (LCP, CLS, INP, p75 over 28 days; Built for Shopify needs LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) | Dev Dashboard → app → Monitoring. In code, `shopify.webVitals.onReport` |
+| Real-user numbers (LCP, CLS, INP, p75 over 28 days; Built for Shopify needs LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) | Dev Dashboard → app → Monitoring. In code, `shopify.webVitals.onReport`, which the package's Insights reporter already forwards as `$vital` events (`docs/INSIGHTS.md`); the portal's Insights and `app_vitals` read them |
 | Round trips versus compute | Workers Observability: compare `wallTimeMs` with `cpuTimeMs` per route. Wall far above CPU means D1/KV/outbound waits |
 | Cold start | `npx wrangler check startup -c build/server/wrangler.json` on the production build, or the "Worker Startup Time" line of `wrangler deploy` |
 | Rows read | D1 insights: `rows_read` per query, largest shops first. D1 does not run `ANALYZE` for you: local plans can differ |
@@ -62,4 +62,4 @@ Do this before and after any change that claims to make the admin faster.
 
 Lighthouse is unreliable for an embedded app (it runs outside the Shopify iframe).
 
-Not done in the template, recorded so nobody assumes otherwise: Smart Placement and D1 read replication (they need measuring), and Workers Web Vitals reporting.
+Not done in the template, recorded so nobody assumes otherwise: Smart Placement and D1 read replication (they need measuring), and Workers Web Vitals reporting (the browser's Web Vitals are Insights').

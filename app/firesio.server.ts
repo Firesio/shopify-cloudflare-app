@@ -14,6 +14,7 @@ import { SETTINGS } from "~/core/settings";
 import { POLARIS_URL } from "~/core/polaris";
 import * as schema from "~/db/schema";
 import { I18N } from "~/i18n";
+import { insights } from "~/insights";
 import { notifications } from "~/notifications";
 import { sendWelcome } from "~/notifications/welcome";
 import { JOBS } from "~/wiring/jobs";
@@ -90,6 +91,9 @@ export const firesio = createFiresio<Env>()({
   // The app's own content, the blog first (`app/cms`): the portal (or an AI over its MCP) writes and publishes it, it is served here on the app's domain
   // (`/blogs`, `/blogs/:slug`, `/sitemap.xml`, `/blogs/rss.xml`, images under `/cms/media`). D1 and the `UPLOADS` bucket; `cms: true` for the app in the portal.
   cms: CMS,
+  // What the app measures (`app/insights.ts`, EMPTY by default): the door (`POST /_firesio/insights`, answered by `firesio.fetch`) accepts the browser collector's system events
+  // with no declaration, and an event of the app's own only once it is in that catalogue. `services.insights.track(name, props)` is typed by it; the portal reads it through `describe()`.
+  insights,
   // The Admin API version is the package's default (`ADMIN_API_VERSION` of `@firesio/app/shell`, "2026-10"): ONE decision with `api_version` in both `shopify.app*.toml`, held by
   // `npm run check:placeholders`. Pass `shopify: { apiVersion }` only to choose another. One Polaris release for the preload header and `AppProvider`.
   shopify: { polarisUrl: POLARIS_URL },

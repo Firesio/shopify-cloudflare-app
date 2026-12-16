@@ -8,6 +8,7 @@ import boundaries from "eslint-plugin-boundaries";
  * proves every row (the plugin otherwise ignores unresolved imports silently).
  *
  *   entry (root, routes.ts, entry.*) -> routes -> composition (app/firesio.server.ts) -> wiring -> adapters -> core, db
+ *   composition -> insights (app/insights.ts, the tracking plan: data only) -> core
  *   routes -> ai -> core; composition -> notifications -> components -> i18n -> core; composition -> cms -> core
  *   db -> core's vocabularies only (`app/core/<feature>/vocabulary.ts`: value lists, imports nothing)
  *   core: pure, imports nothing of the app; db: tables only; adapters: the app's ports implemented over D1, KV, R2, Shopify, HTTP.
@@ -49,6 +50,9 @@ const VOCABULARY = "vocabulary";
 const SERVER_BUILD = "server-build";
 // `app/firesio.server.ts`: a single file, so it is a file category (`boundaries/files`), not a folder element.
 const COMPOSITION = "composition";
+// `app/insights.ts`: the app's tracking plan (`defineInsights`, plain data, `@firesio/app/insights`). A single file like the composition file; only the composition file
+// plugs it in, and it imports at most core's types (a KPI's source), never the composition file back.
+const INSIGHTS = "insights";
 const to = (...types) => ({ to: { element: { types } } });
 const toComposition = { to: { file: { categories: [COMPOSITION] } } };
 const allow = (fromType, ...types) => ({ from: { element: { type: fromType } }, allow: to(...types) });
@@ -82,6 +86,9 @@ const policies = [
   // The one file that calls `createFiresio`: it names the app's own values (plans, members, identity, schema, labels, messages) and
   // plugs in the app's own services and handlers (wiring, or an adapter directly when binding it is one line).
   fromFile(COMPOSITION, to("core", "db", "i18n", "adapters", "wiring", "notifications", "cms")),
+  fromFile(COMPOSITION, { to: { file: { categories: [INSIGHTS] } } }),
+  fromFile(INSIGHTS, to("core")),
+  fromFile("test", { to: { file: { categories: [INSIGHTS] } } }),
   // Routes read input, call a use case, return the result: they get the services (the preset's and, through the `services` factory, the
   // app's own) from `firesio`, never build them, and never query a table themselves (no `db`, no `adapters`, no `wiring`).
   allow("routes", "routes", "components", "i18n", "core", "ai"),
@@ -112,6 +119,7 @@ export const boundariesConfig = {
       { pattern: "**/*.test.{ts,tsx}", category: "test" },
       { pattern: "app/{root.tsx,routes.ts,entry.client.tsx,entry.server.tsx}", category: ENTRY },
       { pattern: "app/firesio.server.ts", category: COMPOSITION },
+      { pattern: "app/insights.ts", category: INSIGHTS },
       { pattern: "app/core/**/vocabulary.ts", category: VOCABULARY },
       { pattern: "app/test/server-build.ts", category: SERVER_BUILD },
     ],

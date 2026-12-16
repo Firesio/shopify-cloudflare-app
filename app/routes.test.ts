@@ -29,10 +29,18 @@ describe("app/routes.ts", () => {
     expect(upload?.parents).toContain("routes/app/layout.tsx");
   });
 
-  it("mounts the Web Vitals report route at /app/vitals, under the /app layout (its middleware authenticates first)", () => {
-    const vitals = mounted(routes).get("routes/app/vitals.ts");
-    expect(vitals?.path).toBe("/app/vitals");
-    expect(vitals?.parents).toContain("routes/app/layout.tsx");
+  it("mounts no route for the legacy Web Vitals report: Insights' reporter sends vitals as $vital to the Worker's door", () => {
+    const files = [...mounted(routes).keys()];
+    expect(files).not.toContain("routes/app/vitals.ts");
+    expect(files.filter((file) => /vitals/i.test(file))).toEqual([]);
+    expect([...mounted(routes).values()].map((route) => route.path)).not.toContain("/app/vitals");
+  });
+
+  it("leaves the Insights door to the Worker: nothing in the table answers /_firesio, so `firesio.fetch` takes it before the router", () => {
+    // The door is `POST /_firesio/insights` (`@firesio/app` 7.3), answered inside `firesio.fetch`; `workers/insights.e2e.test.ts` calls it through the real Worker.
+    // The `/_firesio` prefix is the package's: a route of the app there would claim an address the package owns.
+    const paths = [...mounted(routes).values()].map((route) => route.path);
+    expect(paths.filter((path) => path.startsWith("/_firesio"))).toEqual([]);
   });
 
   it.each([

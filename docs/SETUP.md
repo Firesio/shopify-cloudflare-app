@@ -41,3 +41,6 @@ npm run cf:deploy
 
 `check:placeholders` is expected to fail on a fresh clone and is the final gate that confirms app-specific values were replaced. For legal, privacy,
 compliance and operational review see `LEGAL_TEMPLATE.md`, `ADOPTING_THE_TEMPLATE.md` and `OPERATIONS.md`.
+
+**Required before the first production deploy: the privacy page's "Product usage data" paragraph, in every language the app ships** (`LEGAL_TEMPLATE.md`; the package measures the admin
+(`INSIGHTS.md`) from the first deploy, linked to the shop).

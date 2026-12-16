@@ -3,6 +3,18 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v7.4.0
+
+**`@firesio/app` 7.4.0 + `@firesio/portal-contract` 2.2.0: Insights** (2026-12-17, platform ticket 66). Insights is now the ONE way the app measures usage, errors and Web Vitals; the template's own Web Vitals wiring (v5.0.0) is gone. No migration, no new table, no new secret. `docs/INSIGHTS.md` is the manual.
+
+- `@firesio/app` `^7.4.0` and `@firesio/portal-contract` `^2.2.0` in `package.json` and the lockfile. This tag also carries `@firesio/app` 7.2.0 (committed after `template-v5.0.0`, never tagged): the every-minute production cron (`"* * * * *"` under `env.production.triggers`, the quarter-hour token refresh; `tools/architecture/wrangler-crons.test.ts` knows `DRAIN_ONLY_CRON`). The intermediate 5.x, 6.x and 7.0 to 7.2 releases changed nothing the template had to touch beyond what is listed here; their notes are in `@firesio/app`'s own changelog.
+- **Removed (legacy Web Vitals path)**: `app/routes/app/vitals.ts`, its `route("vitals", ...)` line in `app/routes.ts`, and `vitalsAction="/app/vitals"` on `<AdminFrame>` in `app/routes/app/layout.tsx`. Vitals now arrive as `$vital` events through the Insights reporter, which `AdminFrame` mounts by default. While any of the three is set the reporter does not forward vitals, so an app that keeps them keeps the old path only.
+- **Added** `app/insights.ts` (an `app` file): `defineInsights({ events: {}, kpis: {}, funnels: {} })` with the shapes in its comment (every event, KPI and funnel needs a `what`), the `declare module "@firesio/app" { interface InsightsRegister }` registration that types `services.insights.track`, and `insights` passed to `createFiresio` in `app/firesio.server.ts`. `eslint.boundaries.js` gains the `insights` file category (the composition file may import it; it may import core).
+- **wrangler**: the OPTIONAL `INSIGHTS_LIMITER` Rate Limiting binding (namespace `1007`, 120 a minute per shop), top level AND `env.production`; `worker-configuration.d.ts` regenerated. Unlike the other limiters it fails OPEN (it only counts). `USAGE` (Analytics Engine) was already declared: Insights writes there.
+- **Tests**: `workers/insights.e2e.test.ts` (the Worker's door `POST /_firesio/insights` through the real Worker: 405, 401, a signed batch answered `204` with `x-insights-config`), `app/routes/app/layout.frame.test.tsx` (the layout renders the shell and hands `AdminFrame` no `vitalsAction`), `app/insights.compile.test.ts` (a name outside the plan does not compile, an entry without `what` does not compile), `app/routes.test.ts` (no vitals route, nothing claims `/_firesio`), boundary probes for the tracking plan.
+- **Docs**: `docs/INSIGHTS.md` (tiers 0 to 2, what is and never is collected, where the portal shows it), a README section, an AGENTS.md row, `docs/LEGAL_TEMPLATE.md` ("Product usage data" paragraph in English and Spanish, and a release-checklist line), `docs/ADOPTING_THE_TEMPLATE.md` and `docs/SETUP.md` (the privacy paragraph is a REQUIRED launch item), the privacy placeholder page carries it.
+- What to do besides the merge (an existing app): `docs/UPGRADING.md`, "template-v7.4.0".
+
 ## template-v5.0.0
 
 **`@firesio/app` 5.0.0 + Shopify Admin LCP & Web Vitals baseline** (2026-12-11).

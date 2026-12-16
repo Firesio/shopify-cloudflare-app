@@ -9,6 +9,19 @@ a template that is the preset plus one config file.
 
 ---
 
+## template-v7.4.0: `@firesio/app` 7.4.0 and `@firesio/portal-contract` 2.2.0 (Insights)
+
+From 7.2: `NPM_TOKEN="$(gh auth token)" npm install @firesio/app@^7.4.0 @firesio/portal-contract@^2.2.0`. An app that does only that is already measured (tier 0: autocapture, errors, page views, Web Vitals as `$vital`, `$action`, job results, the package's events); no migration and no config are required. Everything below is the template's own move and the cleanup it asks of an app. `docs/INSIGHTS.md` is the manual.
+
+1. **Remove your own Web Vitals wiring** (the package keeps the old route working for ONE more release, `LEGACY(remove-after: major)`, and while it is mounted the new reporter does NOT forward vitals, so the old path alone would stay): delete `app/routes/app/vitals.ts`, delete the `route("vitals", "routes/app/vitals.ts")` line (and its comment) in `app/routes.ts`, delete `vitalsAction="/app/vitals"` from `<AdminFrame>` in `app/routes/app/layout.tsx`, and any `<WebVitalsReporter>` of your own. Replace a test that pinned the route by the two of this template: `app/routes.test.ts` (no vitals route, nothing under `/_firesio`) and `app/routes/app/layout.frame.test.tsx` (the layout renders and passes `AdminFrame` no `vitalsAction`).
+2. **The door is the Worker's**: check `workers/app.ts` wraps `fetch` in `firesio.fetch(...)` (every template app does) and that no route of yours matches `/_firesio/*`. Nothing else is wired: no route, no prop, no loader change (the remote switch travels in the door's `204` header). Take `workers/insights.e2e.test.ts` to prove it through the real Worker.
+3. **`wrangler.jsonc`**: add the optional `INSIGHTS_LIMITER` ratelimit (`{ "name": "INSIGHTS_LIMITER", "namespace_id": "1007", "simple": { "limit": 120, "period": 60 } }`, a namespace id no other limiter of the app uses) at the top level AND under `env.production` (bindings are not inherited), then `npm run cf-typegen`. Optional: without it the door counts but does not limit. Confirm `USAGE` (Analytics Engine) is bound in both (`INSIGHTS_LIMITER` and `USAGE` are what the door reads and writes).
+4. **Tier 1 (optional)**: take `app/insights.ts`, add `import { insights } from "~/insights"` and `insights,` to the `createFiresio` call, and add the `insights` file category to `eslint.boundaries.js` (take the file from the tag; the `tools/architecture/boundaries.test.ts` probes follow). Declare the app's events, KPIs and funnels there when it has some; take `app/insights.compile.test.ts` with it, but delete the case "an event nobody declared" for a name the plan now declares.
+5. **Privacy, REQUIRED before the next production deploy**: add the "Product usage data" paragraph to the app's privacy page in EVERY language it ships (`docs/LEGAL_TEMPLATE.md` has the English and Spanish wording; adjust it if the app declares more events or keeps data differently), and have counsel approve it. The package measures the admin from the first deploy after the upgrade, linked to the shop and a pseudonymous person id.
+6. `npm run verify`, the production build (`CLOUDFLARE_ENV=production npx react-router build`). Deploy, open the app in a dev store, then on the portal check that the app's `contract_version` is `2.2.0` (`/apps`, "Ask what it offers") and that the Insights page shows page views for the app.
+
+---
+
 ## template-v4.2.0: `@firesio/app` 4.2.0
 
 From 4.0: `npm install @firesio/app@^4.2.0`, then `npm run verify` and the production build. Nothing else: 4.1 and 4.2 only add entries a Shopify app does not use, and every default it relies on is unchanged (`CHANGELOG.md`, "template-v4.2.0"). The three live apps moved this way on 2026-11-30.

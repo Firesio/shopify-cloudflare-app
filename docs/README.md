@@ -17,6 +17,7 @@ The design of the platform (events, commands, libraries, the portal) is `docs/ar
 ## How the systems work
 
 - [Receiving Shopify webhooks](webhooks.md): receiver and consumer, handler rules, adding a topic.
+- [Insights](INSIGHTS.md): what the app measures with no code (tier 0), the one file `app/insights.ts` (tier 1), `data-track` (tier 2), what is and is never collected, the required privacy paragraph.
 - [Merchant speed](merchant-speed.md): what the embedded admin may wait for, and how to measure.
 - [Polaris admin guide](polaris-admin-guide.md): page anatomy, toast example, done-checklist.
 

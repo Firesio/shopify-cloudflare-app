@@ -74,6 +74,10 @@ and evidence; a checked box is not a substitute for a tested implementation.
 - Complete the privacy policy and terms with qualified legal review (`LEGAL_TEMPLATE.md`). Inventory
   every processor, data category, purpose, retention period, transfer, and
   contact route that the actual app uses.
+- **Required (Insights, `docs/INSIGHTS.md`):** add the paragraph "Product usage data" to the privacy page in ALL the languages the app supports (wording and Spanish
+  version in `LEGAL_TEMPLATE.md`): we collect which features are used and technical errors, linked to the shop and to a pseudonymous person id, never what is typed, never
+  customers' data, no tracking cookies, not shared with third parties. The package measures the admin from the first deploy, so this is a launch blocker, not a later task.
+  Then decide the app's own tracking plan in `app/insights.ts` (empty by default: the package's automatic events are enough to start).
 - Ensure the public privacy, terms, pricing, and support pages are reachable at
   their final URLs and manually verify them in production.
 - Run `npm run check:placeholders`; it is expected to block a fresh template and

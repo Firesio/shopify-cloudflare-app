@@ -16,6 +16,7 @@ async function boundaryFindings(relativePath: string, code: string): Promise<rea
 const CORE = `import { PLANS } from "~/core/plans";`;
 const DB = `import * as schema from "~/db/schema";`;
 const FIRESIO = `import { firesio } from "~/firesio.server";`;
+const INSIGHTS = `import { insights } from "~/insights";`;
 const ROUTE = `import { loader } from "~/routes/healthz";`;
 const COMPONENT = `import { AppNav } from "~/components/AppNav";`;
 
@@ -25,6 +26,7 @@ const WORLD = [
   "app/core/plans.ts",
   "app/db/schema.ts",
   "app/firesio.server.ts",
+  "app/insights.ts",
   "app/routes/healthz.ts",
   "app/components/AppNav.tsx",
   "app/test/database.ts",
@@ -104,6 +106,11 @@ const REFUSED: readonly (readonly [string, string, string])[] = [
   ...NOT_TESTS.map((path) => [`${path.replace(/\/probe\.tsx?$/, "")} → test support (it is test-only)`, path, TEST_SUPPORT] as const),
   ["an AI feature → the composition file", "app/ai/probe.ts", FIRESIO],
   ["an AI feature → db", "app/ai/probe.ts", DB],
+  ["the tracking plan → the composition file", "app/insights.ts", FIRESIO],
+  ["the tracking plan → db", "app/insights.ts", DB],
+  ["core → the tracking plan", "app/core/probe.ts", INSIGHTS],
+  ["a route → the tracking plan (it counts through `services.insights`, typed by the registration)", "app/routes/probe.ts", INSIGHTS],
+  ["wiring → the tracking plan", "app/wiring/probe.ts", INSIGHTS],
 ];
 
 /** Imports the table must allow: [label, probe file, code]. */
@@ -123,6 +130,9 @@ const ALLOWED: readonly (readonly [string, string, string])[] = [
   ["components, in a feature folder → components and core", "app/components/orders/probe.tsx", `${CORE}\n${COMPONENT}`],
   ["a test → an adapter and wiring", "app/adapters/orders/probe.test.ts", `${ADAPTER}\n${WIRING}\n${DB}`],
   ["worker → the composition file and core", "workers/probe.ts", `${FIRESIO}\n${CORE}`],
+  ["the tracking plan → core (a KPI's source type)", "app/insights.ts", CORE],
+  ["the composition file → the tracking plan", "app/firesio.server.ts", INSIGHTS],
+  ["a test → the tracking plan", "app/insights.probe.test.ts", INSIGHTS],
   ["a test → what it tests and the test support", "app/core/probe.test.ts", `${FIRESIO}\n${CORE}\nimport { setupTestDatabase } from "~/test/database";`],
   ["a test → the root route", "app/root.probe.test.tsx", `import { ErrorBoundary } from "~/root";`],
   [

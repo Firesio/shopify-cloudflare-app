@@ -54,6 +54,7 @@ the template: a derived app fills them as its features need, one sub-folder or f
 
 ```
 app/
+  insights.ts        the app's tracking plan (`defineInsights`, plain data, empty by default) and its `InsightsRegister` registration
   firesio.server.ts  THE composition: `createFiresio<Env>()({ identity, services, plans, members, schema, notify, i18n, on, ... })`, only what
                      differs from the preset's defaults, plus the app's own `services` (ONE factory), `jobs`, `flows` and handlers (`on`,
                      `webhooks`, `queues`, `cron`) from wiring/
@@ -93,6 +94,10 @@ the options of `createFiresio` in `app/firesio.server.ts` that differ from the d
 preset sends the support mails with its own English texts), `metrics` (your own keys next to the standard ones), `access`, `ai`,
 `support` (`false` leaves support out; `support.staffUrl` puts the portal's ticket address in the staff alert mail), `purge` and `customerData` for tables and customer data of its own. Everything else is the
 preset's: see `node_modules/@firesio/app/src/preset/README.md` (every option, its default and the bindings it reads).
+
+## Insights
+
+The app measures how it is used and what breaks, with no code (`docs/INSIGHTS.md`): tier 0 is the package itself (autocapture of the embedded admin, page views, browser errors, Web Vitals as `$vital`, a `$action` for every action route, job results and the package's own events, read by the portal and its agent); tier 1 is the one file `app/insights.ts` (`defineInsights({ events, kpis, funnels })`, each entry with a `what`, plugged into `createFiresio({ insights })`, and `services.insights.track(name, props)` typed by it); tier 2 is `data-track="..."` on the few buttons the portal says are unnamed. The Worker's door `POST /_firesio/insights` (inside `firesio.fetch`) takes the browser's batches: no route, no migration, no table. Never collected: text, input values, query strings, customer data, cookies; the person is a hash. **Adopting the template requires the privacy page's "Product usage data" paragraph in every language the app ships** (`docs/LEGAL_TEMPLATE.md`).
 
 ## Two Shopify apps: dev and prod
 

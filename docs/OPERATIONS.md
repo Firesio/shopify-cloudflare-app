@@ -317,7 +317,7 @@ npx wrangler d1 execute app-db-prod --remote --command \
 - **Logs and traces.** Both environments keep every log line (`head_sampling_rate: 1`: the portal reads them per shop and event) and sample traces at 5%. They share one monthly allowance on Workers Paid
   (logs and traces together with AI Gateway logs; **from 2026-12-01 it is counted by volume: 50 GB ingested and 10 GB-month stored included, then $0.25 per GB and $0.10 per GB-month**): read the current
   volume in the dashboard before then and lower `traces.head_sampling_rate` first if it grows.
-- **Usage and AI cost** per shop are the `USAGE` Analytics Engine dataset (`services.usage.track`); the portal reads it by SQL.
+- **Usage and AI cost** per shop are the `USAGE` Analytics Engine dataset (`services.usage.track`); the portal reads it by SQL. Insights (`docs/INSIGHTS.md`: clicks, page views, browser errors, Web Vitals, `$action`, the app's own events) writes the same dataset through the Worker's door `POST /_firesio/insights`; `INSIGHTS_LIMITER` is its optional per-shop limit and the portal's remote switch is the KV key `firesio:insights:config` in `SESSION`.
 - **Version.** Every log line, alert and Analytics point carries `version` (`CF_VERSION_METADATA`): an error is tied to the release that caused it.
 - **Health, checked by the portal.** `/healthz` answers 200 while D1 and KV answer (503 otherwise) with the deploy's version and the latency of each, and never calls Shopify. The portal asks the same
   facts through the service binding (`AdminApi.system().health`, because that binding has no `fetch`), every five minutes, and tells staff after two failures in a row. Cloudflare Health Checks are
