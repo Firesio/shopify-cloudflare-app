@@ -3,6 +3,16 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v7.8.0
+
+**`@firesio/app` 7.8.0: no public page asks for a shop domain, and a test holds every address the package links to** (2026-12-18). No migration, no new binding, no new secret.
+
+- `@firesio/app` `^7.8.0` in `package.json` and the lockfile (7.5 to 7.8 added nothing the template had to touch: 7.7 `@firesio/app/preset/routes`, 7.6 `onClosed` on proxy routes, 7.8 `endpoints.proxyLimiters`; their notes are in the package's changelog).
+- **Landing**: `app/routes/public/landing.tsx` has no shop-domain form any more (App Store requirement 2.3.1). Listed (a valid `SHOPIFY_APP_HANDLE`): one link out to the listing. Not listed (development): a link to `/auth/login`, which stays the developer's door. A derived app that copied the form (a landing, a pricing page, a call-to-action band) deletes it the same way: every Install button is `install.kind === "appStore" ? <a href={install.url}> : <Link to="/auth/login">`.
+- **`scripts/check-placeholders.mjs`**: the App Store handle check moved from `launchWarnings` (a warning) to `installTargetIssues`, which `main()` adds to the blocking issues: a production deploy with an empty or malformed `SHOPIFY_APP_HANDLE` is refused. Set the handle in `env.production` before the first deploy.
+- **Test**: `app/routes.test.ts` gains "mounts every address the package's pages link to" (`unmountedPackageRoutes` of `@firesio/app/preset/routes`, 7.7): the team table links every name to `${paths.members}/:memberId`, the support list to `${paths.support}/new` and `/:ticketId`, and an app that mounted a page elsewhere got "page does not exist" on every click.
+- What to do besides the merge (an existing app): `docs/UPGRADING.md`, "template-v7.8.0".
+
 ## template-v7.4.0
 
 **`@firesio/app` 7.4.0 + `@firesio/portal-contract` 2.2.0: Insights** (2026-12-17, platform ticket 66). Insights is now the ONE way the app measures usage, errors and Web Vitals; the template's own Web Vitals wiring (v5.0.0) is gone. No migration, no new table, no new secret. `docs/INSIGHTS.md` is the manual.

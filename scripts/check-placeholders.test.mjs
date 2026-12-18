@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { API_VERSION_FILE, apiVersionOf, launchWarnings, stripJsonComments, validateLaunchContract } from "./check-placeholders.mjs";
+import { API_VERSION_FILE, apiVersionOf, installTargetIssues, launchWarnings, stripJsonComments, validateLaunchContract } from "./check-placeholders.mjs";
 import { buildFlagIssues, queueNameIssues, webhookSubscriptionIssues } from "./launch-config-checks.mjs";
 
 /** The subscriptions both tomls carry: the uninstall topic and the three compliance topics, each at its own URI. */
@@ -212,14 +212,23 @@ test("does not require production to re-declare the local-only TURNSTILE_SECRET_
   assert.deepEqual(validateLaunchContract(files), []);
 });
 
-test("warns, without blocking, when the support form has no bot check configured or the App Store handle is empty", () => {
+test("warns, without blocking, when the support form has no bot check configured", () => {
   const files = validFiles();
   files.wrangler.env.production.vars.TURNSTILE_SITE_KEY = "";
+  assert.ok(launchWarnings(files).some((warning) => /TURNSTILE_SITE_KEY/.test(warning)));
+  assert.deepEqual(validateLaunchContract(files).filter((issue) => /TURNSTILE/.test(issue)), []);
+});
+
+test("refuses a production deploy whose App Store handle is empty or malformed: no Install button would have a listing to point at", () => {
+  const files = validFiles();
   files.wrangler.env.production.vars.SHOPIFY_APP_HANDLE = "";
-  const warnings = launchWarnings(files);
-  assert.ok(warnings.some((warning) => /TURNSTILE_SITE_KEY/.test(warning)));
-  assert.ok(warnings.some((warning) => /SHOPIFY_APP_HANDLE is empty/.test(warning)));
-  assert.deepEqual(validateLaunchContract(files).filter((issue) => /TURNSTILE|HANDLE/.test(issue)), []);
+  assert.match(installTargetIssues(files).join("\n"), /SHOPIFY_APP_HANDLE is empty/);
+  files.wrangler.env.production.vars.SHOPIFY_APP_HANDLE = "  ";
+  assert.match(installTargetIssues(files).join("\n"), /SHOPIFY_APP_HANDLE is empty/);
+  files.wrangler.env.production.vars.SHOPIFY_APP_HANDLE = "My App";
+  assert.match(installTargetIssues(files).join("\n"), /not a valid App Store handle/);
+  files.wrangler.env.production.vars.SHOPIFY_APP_HANDLE = "my-app";
+  assert.deepEqual(installTargetIssues(files), []);
 });
 
 test("the repo's own scopes and webhook version agree in the tomls, wrangler.jsonc and the package's ADMIN_API_VERSION", () => {

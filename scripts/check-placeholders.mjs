@@ -244,22 +244,26 @@ export function validateLaunchContract(files) {
 }
 
 /**
- * Not blocking, but worth reading before a release. An empty handle is right
- * until the app has a listing: the manual shop-domain form is then the only way
- * in. Once listed, App Store requirement 2.3.1 forbids that form, and the handle
- * is what removes it (`installTarget` of `@firesio/app/shell`).
+ * Blocking. Every "Install" button on the public site points at the App Store listing and no page has a field for a shop
+ * domain (App Store requirement 2.3.1), so a production deploy needs a valid handle: with none, the buttons would
+ * fall back to /auth/login (`installTarget` of `@firesio/app/shell`, kind "manual").
+ */
+export function installTargetIssues(files) {
+  const issues = [];
+  const handle = (configForEnv(files.wrangler, "production")?.vars?.SHOPIFY_APP_HANDLE ?? "").trim();
+  if (handle === "") {
+    issues.push("SHOPIFY_APP_HANDLE is empty: the public site's Install buttons have no App Store listing to point at (requirement 2.3.1).");
+  } else if (!APP_HANDLE.test(handle)) {
+    issues.push(`SHOPIFY_APP_HANDLE "${handle}" is not a valid App Store handle: the Install buttons would not point at the listing.`);
+  }
+  return issues;
+}
+
+/**
+ * Not blocking, but worth reading before a release.
  */
 export function launchWarnings(files) {
   const warnings = [];
-  const handle = (configForEnv(files.wrangler, "production")?.vars?.SHOPIFY_APP_HANDLE ?? "").trim();
-  if (handle === "") {
-    warnings.push(
-      "SHOPIFY_APP_HANDLE is empty: the landing page and /auth/login show a shop-domain form. " +
-        "Set it before the release that goes live on the App Store (requirement 2.3.1).",
-    );
-  } else if (!APP_HANDLE.test(handle)) {
-    warnings.push(`SHOPIFY_APP_HANDLE "${handle}" is not a valid App Store handle; the manual shop-domain form stays on.`);
-  }
   const production = configForEnv(files.wrangler, "production")?.vars ?? {};
   if (typeof production.TURNSTILE_SITE_KEY === "string" && production.TURNSTILE_SITE_KEY.trim() === "") {
     warnings.push(
@@ -327,7 +331,7 @@ function main() {
     routeSources: [{ path: "app/routes/app/home.tsx", source: readFileSync(join(repoRoot, "app/routes/app/home.tsx"), "utf8") }],
   };
   for (const warning of launchWarnings(files)) console.warn(`warning: ${warning}`);
-  const issues = validateLaunchContract(files);
+  const issues = [...validateLaunchContract(files), ...installTargetIssues(files)];
   if (issues.length > 0) {
     console.error(
       `\nRefusing to deploy "${envName}": ${issues.length} launch contract issue${issues.length === 1 ? "" : "s"}\n`,

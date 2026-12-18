@@ -1,4 +1,6 @@
+import { unmountedPackageRoutes } from "@firesio/app/preset/routes";
 import type { RouteConfigEntry } from "@react-router/dev/routes";
+import { matchRoutes, type RouteObject } from "react-router";
 import { describe, expect, it } from "vitest";
 import { SUPPORT_UPLOAD_PATH } from "@firesio/app/shell";
 import { REFUSAL_PATHS } from "~/core/paths";
@@ -22,7 +24,25 @@ function mounted(entries: readonly RouteConfigEntry[], base = "", parents: reado
   return found;
 }
 
+function toRouteObject(entry: RouteConfigEntry): RouteObject {
+  const id = `${entry.file}:${entry.path ?? ""}:${entry.index === true ? "index" : ""}`;
+  if (entry.index === true) return { id, index: true };
+  return { id, path: entry.path, children: entry.children?.map(toRouteObject) };
+}
+
+/** Whether a page of the app, not the admin's catch-all splat, answers an address. */
+function answeredByAPage(address: string): boolean {
+  const matches = matchRoutes(routes.map(toRouteObject), address);
+  return matches !== null && matches.at(-1)?.route.path !== "*";
+}
+
 describe("app/routes.ts", () => {
+  // The package's pages build their links from the `paths` option (a team table links every name to `${members}/:memberId`, the support list to `${support}/new`),
+  // and the app mounts the routes: nothing else joins the two. An app that mounted a person's page elsewhere got "page does not exist" on every click (a merchant, 2026-12-17).
+  it("mounts every address the package's pages link to, at the paths firesio.server.ts gives it", () => {
+    expect(unmountedPackageRoutes({ supportUpload: SUPPORT_UPLOAD_PATH, ...REFUSAL_PATHS }, answeredByAPage)).toEqual([]);
+  });
+
   it("mounts the support file staging route at paths.supportUpload, under the /app layout (its middleware authenticates first)", () => {
     const upload = mounted(routes).get("routes/app/support/upload.ts");
     expect(upload?.path).toBe(SUPPORT_UPLOAD_PATH);

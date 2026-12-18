@@ -9,6 +9,17 @@ a template that is the preset plus one config file.
 
 ---
 
+## template-v7.8.0: `@firesio/app` 7.8.0 (no shop-domain form, every package address mounted)
+
+From 7.4: `NPM_TOKEN="$(gh auth token)" npm install @firesio/app@^7.8.0`. Everything below is the template's own move and the cleanup it asks of an app.
+
+1. **Remove every field for a shop domain from the public site** (App Store requirement 2.3.1): a landing form, a pricing-page form, a call-to-action band. `grep -rn 'name="shop"\|auth/login' app/routes/public app/components` lists them. An Install button is a link: the listing when `installTarget(handle).kind === "appStore"`, `/auth/login` otherwise (development). Delete the form's styles and the strings only it used, in every language. An app that reads the target through `useRouteLoaderData(<layout id>)` must check the id: a layout mounted with `{ id }` (one per language folder) is `routes/public/_layout.tsx#es`, not `routes/public/_layout`, and `undefined` there reads as "no listing". Pass the target down by context or read it from the matches, and test it through the real route table.
+2. **`scripts/check-placeholders.mjs`**: take `installTargetIssues` (a blocking issue for an empty or malformed production handle) and add it to `main()`'s issues; the Turnstile warning stays a warning.
+3. **Add the test** `app/routes.test.ts`: "mounts every address the package's pages link to" (`unmountedPackageRoutes({ supportUpload, ...REFUSAL_PATHS, ...your other paths }, answeredByAPage)`, see the template's test). If it fails, mount the page at the address the package links to, or change the `paths` option, never the test.
+4. `npm run verify`, the production build (`CLOUDFLARE_ENV=production npx react-router build`).
+
+---
+
 ## template-v7.4.0: `@firesio/app` 7.4.0 and `@firesio/portal-contract` 2.2.0 (Insights)
 
 From 7.2: `NPM_TOKEN="$(gh auth token)" npm install @firesio/app@^7.4.0 @firesio/portal-contract@^2.2.0`. An app that does only that is already measured (tier 0: autocapture, errors, page views, Web Vitals as `$vital`, `$action`, job results, the package's events); no migration and no config are required. Everything below is the template's own move and the cleanup it asks of an app. `docs/INSIGHTS.md` is the manual.

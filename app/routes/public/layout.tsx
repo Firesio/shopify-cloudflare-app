@@ -15,8 +15,8 @@ export const links: LinksFunction = () => [{ rel: "stylesheet", href: publicStyl
 
 /**
  * Decides, once for every public page: its language (read from the ADDRESS, `/es/support` is Spanish; the home address alone opens in the visitor's language;
- * a folder that is no language is a 404: `firesio.publicLanguage`), how a visitor installs the app (the listing when `SHOPIFY_APP_HANDLE` is set, the
- * shop-domain form when it is not), and the one contact address, derived from this app's own domain so shared code never names an app.
+ * a folder that is no language is a 404: `firesio.publicLanguage`), how a visitor installs the app (the listing when `SHOPIFY_APP_HANDLE` is set, a link to /auth/login when it is not;
+ * no page has a field for a shop domain), and the one contact address, derived from this app's own domain so shared code never names an app.
  */
 export const loader = async (args: LoaderFunctionArgs) => {
   const page = firesio.publicLanguage(args);
