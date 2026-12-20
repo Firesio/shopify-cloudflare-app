@@ -9,6 +9,17 @@ a template that is the preset plus one config file.
 
 ---
 
+## template-v7.9.0: the footer's social links (optional)
+
+Nothing is required: no dependency, config or database change. An app that wants Firesio's four accounts in its public footer takes three files from the tag and wires one line:
+
+1. Take `app/routes/public/social-links.tsx` (`SOCIAL_LINKS` and `SocialLinks`; edit the list for other accounts) and `app/dom/SocialLinks.dom.test.tsx`, and add both to the `app` list of `template-files.json`.
+2. In the public layout (`app/routes/public/layout.tsx`) `import { SocialLinks } from "./social-links";` and render `<SocialLinks />` inside the footer, next to the copyright.
+3. Take the `.social`, `.social__link` and `.social__icon` rules at the end of `app/styles/public/_layout.scss`. If the app's footer is its own design, give the row the footer's own colours (`currentColor` glyphs, accent on hover and `:focus-visible`).
+4. If the page emits Organization JSON-LD, add the four addresses to its `sameAs`. `npm run verify`.
+
+---
+
 ## template-v7.8.0: `@firesio/app` 7.8.0 (no shop-domain form, every package address mounted)
 
 From 7.4: `NPM_TOKEN="$(gh auth token)" npm install @firesio/app@^7.8.0`. Everything below is the template's own move and the cleanup it asks of an app.

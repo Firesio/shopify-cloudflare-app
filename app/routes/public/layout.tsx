@@ -7,6 +7,7 @@ import { supportMailDomain } from "@firesio/app/support";
 import { firesio } from "~/firesio.server";
 import { publicNavLabelsOf } from "~/i18n/labels";
 import { translatorFor } from "~/i18n/request.server";
+import { SocialLinks } from "./social-links";
 // The public stylesheet is loaded HERE, by this layout's links(), so it ships only while a public route is matched. It must
 // never reach the embedded admin, whose Polaris web components bring their own styling.
 import publicStyles from "~/styles/public/public.scss?url";
@@ -53,6 +54,7 @@ export default function PublicLayout() {
       <footer className="footer">
         <div className="footer__inner">
           <p>© {identity.name}</p>
+          <SocialLinks />
           <p><a href={`mailto:${supportEmail}`}>{supportEmail}</a></p>
         </div>
       </footer>

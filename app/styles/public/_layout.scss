@@ -204,3 +204,57 @@
     }
   }
 }
+
+// Icon row of Firesio's social accounts. Muted like the footer's own links, the accent on hover and keyboard focus; each hit area is
+// at least 2.25rem (2.75rem on a phone) while the glyph stays 1.25rem.
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: m.space("3xs");
+  margin: 0;
+  // The glyphs, not their hit areas, line up with the text above them on a phone (the footer stacks there).
+  margin-inline-start: -0.625rem;
+  padding: 0;
+  list-style: none;
+
+  @include m.mq("sm") {
+    margin-inline-start: 0;
+  }
+}
+
+.social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+
+  @include m.mq("sm") {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  @include m.motion-safe {
+    transition:
+      color t.$duration-fast t.$easing,
+      background-color t.$duration-fast t.$easing;
+  }
+
+  &:hover {
+    color: var(--color-accent);
+    background: var(--color-bg-subtle);
+  }
+
+  &:focus-visible {
+    @include m.focus-ring;
+  }
+}
+
+.social__icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentColor;
+}

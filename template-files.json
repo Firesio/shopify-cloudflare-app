@@ -1,7 +1,7 @@
 {
   "$comment": "Who owns each file of the template. `template` files are the shell: an app takes them from a newer template tag unchanged. `app` files are written by the app (its plans, roles, texts, config, pages): an upgrade never overwrites them. scripts/template-manifest.test.mjs fails when a tracked file is in neither list, so a new file has to be classified. Directories end with a slash.",
-  "version": "7.8.0",
-  "tag": "template-v7.8.0",
+  "version": "7.9.0",
+  "tag": "template-v7.9.0",
   "app": [
     "app/core/identity.ts",
     "app/migrations.test.ts",
@@ -13,6 +13,7 @@
     "app/components/HomeView.tsx",
     "app/components/admin/page-skeletons.tsx",
     "app/dom/HomeView.dom.test.tsx",
+    "app/dom/SocialLinks.dom.test.tsx",
     "app/core/back.ts",
     "app/core/nav-skeleton.ts",
     "app/core/nav-skeleton.test.ts",

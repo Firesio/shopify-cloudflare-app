@@ -3,6 +3,15 @@
 An app takes a newer template by merging its tag (`template-v<version>`, see `template-files.json`: the `template` files come over
 unchanged, the `app` files are the app's). Each entry says what to do besides the merge.
 
+## template-v7.9.0
+
+**The public footer carries Firesio's Instagram, Facebook, TikTok and YouTube** (2026-12-20). No migration, no new binding, no new secret, no new dependency, `@firesio/app` unchanged.
+
+- **Added** `app/routes/public/social-links.tsx` (an `app` file): `SOCIAL_LINKS` (the four accounts, written once, with their Simple Icons glyphs) and `SocialLinks`, a row of four icon links (`aria-label` "Firesio on Instagram", `target="_blank"`, `rel="noopener noreferrer me"`, decorative `svg`). `app/routes/public/layout.tsx` renders it between the copyright and the support address; `app/styles/public/_layout.scss` gains `.social`, `.social__link`, `.social__icon` (muted, accent on hover and keyboard focus, a hit area of 2.25rem, 2.75rem on a phone).
+- **Test** `app/dom/SocialLinks.dom.test.tsx` (an `app` file): the exact addresses, the link and icon attributes, no em or en dash.
+- All of these are the app's, so an upgrade never overwrites them: a derived app that wants the row copies the three pieces, one that wants other accounts (or none) edits `SOCIAL_LINKS` or removes `<SocialLinks />`.
+- What to do besides the merge (an existing app): `docs/UPGRADING.md`, "template-v7.9.0".
+
 ## template-v7.8.0
 
 **`@firesio/app` 7.8.0: no public page asks for a shop domain, and a test holds every address the package links to** (2026-12-18). No migration, no new binding, no new secret.
