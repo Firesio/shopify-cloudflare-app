@@ -1,3 +1,10 @@
+> **This template has moved to the Firesio platform repo: [`templates/shopify`](https://github.com/Firesio/platform/tree/main/templates/shopify).**
+>
+> Nothing changes here any more. Its versions continue there from `template-shopify-v8.0.0`; the tags `template-v*` stay here for the apps that came from them.
+>
+> - A new app: `npm run new-app -- shopify <slug> "<Name>"` in the platform repo.
+> - An app made from this repo: `docs/UPGRADING.md` of the template there, "template-shopify-v8.0.0".
+
 # Shopify Cloudflare App Template
 
 The shell every Firesio Shopify app starts from, on **Cloudflare Workers** (React Router 7, D1, KV, R2, Queues, Cron, Email) and **`@firesio/app`**, one package with a preset
